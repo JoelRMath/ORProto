@@ -16,15 +16,15 @@ website:
         menu:
           - text: "Optimizing Property Maintenance Prior to Inspection"
             href: prototypes/nspire_model.html
-          - text: "Automated Fault Alerting with Telemetry (In Development)"
-            href: index.qmd
+          - text: "Anomaly Detection in Multivariate Time Series"
+            href: prototypes/isoRouting.html
       - text: Descriptive Analytics
         menu:
           - text: "Analysis of a Service Requests Dataset"
             href: prototypes/boston_311_2024.html
       - text: Predictive Analytics
         menu:
-          - text: "Anomaly Detection Multivariate Time Series"
+          - text: "Anomaly Detection in Multivariate Time Series"
             href: prototypes/isoRouting.html
     right:
       - text: "Back to Main Site"
