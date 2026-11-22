@@ -24,10 +24,8 @@ website:
             href: prototypes/boston_311_2024.html
       - text: Predictive Analytics
         menu:
-          - text: "Elevator Fault Detection (In Development)"
-            href: index.qmd # Placeholder link until the HTML is ready
-          - text: "Automated Fault Alerting with Telemetry (In Development)"
-            href: index.qmd
+          - text: "Anomaly Detection Multivariate Time Series"
+            href: prototypes/isoRouting.html
     right:
       - text: "Back to Main Site"
         icon: arrow-up-right-square
