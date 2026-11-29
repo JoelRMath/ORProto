@@ -26,41 +26,6 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
-/* CSS for syntax highlighting */
-html { -webkit-text-size-adjust: 100%; }
-pre > code.sourceCode { white-space: pre; position: relative; }
-pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
-pre > code.sourceCode > span:empty { height: 1.2em; }
-.sourceCode { overflow: visible; }
-code.sourceCode > span { color: inherit; text-decoration: inherit; }
-div.sourceCode { margin: 1em 0; }
-pre.sourceCode { margin: 0; }
-@media screen {
-div.sourceCode { overflow: auto; }
-}
-@media print {
-pre > code.sourceCode { white-space: pre-wrap; }
-pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
-}
-pre.numberSource code
-  { counter-reset: source-line 0; }
-pre.numberSource code > span
-  { position: relative; left: -4em; counter-increment: source-line; }
-pre.numberSource code > span > a:first-child::before
-  { content: counter(source-line);
-    position: relative; left: -1em; text-align: right; vertical-align: baseline;
-    border: none; display: inline-block;
-    -webkit-touch-callout: none; -webkit-user-select: none;
-    -khtml-user-select: none; -moz-user-select: none;
-    -ms-user-select: none; user-select: none;
-    padding: 0 4px; width: 4em;
-  }
-pre.numberSource { margin-left: 3em;  padding-left: 4px; }
-div.sourceCode
-  {   }
-@media screen {
-pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
-}
 </style>
 
 
@@ -80,7 +45,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-0e11dd0d01e4e7718f9b9a7dcefe6e5f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-9df1e81353f874265ca9ff156dc19ba7.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -110,10 +75,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 }</script>
 
 
-<link rel="stylesheet" href="styles.css">
 </head>
 
-<body class="nav-fixed quarto-light">
+<body class="nav-fixed fullcontent quarto-light">
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
@@ -139,10 +103,23 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="menu-text">Prescriptive Analytics</span>
     </a>
     <ul class="dropdown-menu" aria-labelledby="nav-menu-prescriptive-analytics">    
+        <li class="dropdown-header">Optimizing Property Maintenance Prior to Inspection</li>
         <li>
-    <a class="dropdown-item" href="./prototypes/nspire_model.html">
- <span class="dropdown-text">Optimizing Property Maintenance Prior to Inspection</span></a>
+    <a class="dropdown-item" href="https://joelRMath.github.io/NSPIRE/slides/nspiresim_slides.html"><i class="bi bi-easel" role="img">
+</i> 
+ <span class="dropdown-text">Presentation Slides</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="https://joelRMath.github.io/NSPIRE/vignettes/nspire_model.html"><i class="bi bi-file-text" role="img">
+</i> 
+ <span class="dropdown-text">Technical Report</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://github.com/joelRMath/NSPIRE"><i class="bi bi-github" role="img">
+</i> 
+ <span class="dropdown-text">GitHub Repository</span></a>
+  </li>  
+        <li><hr class="dropdown-divider"></li>
         <li>
     <a class="dropdown-item" href="./prototypes/isoRouting.html">
  <span class="dropdown-text">Anomaly Detection in Multivariate Time Series</span></a>
@@ -194,29 +171,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
 <!-- sidebar -->
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
-        <nav id="TOC" role="doc-toc" class="toc-active">
-    <h2 id="toc-title">On this page</h2>
-   
-  <ul>
-  <li><a href="#methodological-foundations" id="toc-methodological-foundations" class="nav-link active" data-scroll-target="#methodological-foundations">Methodological Foundations</a>
-  <ul class="collapse">
-  <li><a href="#constrained-optimization-advanced-probability" id="toc-constrained-optimization-advanced-probability" class="nav-link" data-scroll-target="#constrained-optimization-advanced-probability">Constrained Optimization &amp; Advanced Probability</a>
-  <ul class="collapse">
-  <li><a href="#network-optimization-graph-algorithms" id="toc-network-optimization-graph-algorithms" class="nav-link" data-scroll-target="#network-optimization-graph-algorithms">Network Optimization &amp; Graph Algorithms</a></li>
-  </ul></li>
-  <li><a href="#stochastic-modeling-nonlinear-dynamical-systems" id="toc-stochastic-modeling-nonlinear-dynamical-systems" class="nav-link" data-scroll-target="#stochastic-modeling-nonlinear-dynamical-systems">Stochastic Modeling &amp; Nonlinear Dynamical Systems</a></li>
-  <li><a href="#multivariate-statistics-large-scale-data-analysis" id="toc-multivariate-statistics-large-scale-data-analysis" class="nav-link" data-scroll-target="#multivariate-statistics-large-scale-data-analysis">Multivariate Statistics &amp; Large-Scale Data Analysis</a></li>
-  </ul></li>
-  </ul>
-</nav>
-    </div>
+    
 <!-- main -->
 <main class="content" id="quarto-document-content">
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<div class="quarto-title-block"><div><h1 class="title">Operations Research Prototypes</h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
+<h1 class="title">Operations Research Prototypes</h1>
 </div>
 
 
@@ -272,8 +233,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><em>Peer-Reviewed Applications:</em> <a href="https://joelRMath.github.io/publications.html#ref-HIRD" target="_blank">[9]</a>, <a href="https://joelRMath.github.io/publications.html#ref-Equi" target="_blank">[11]</a>, <a href="https://joelRMath.github.io/publications.html#ref-Gexp" target="_blank">[12]</a></li>
 </ul>
 
-
-<!-- -->
 
 </section>
 </section>
@@ -349,57 +308,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
         container: window.document.getElementById('quarto-embedded-source-code-modal')
       });
       clipboardModal.on('success', onCopySuccess);
-    }
-    const viewSource = window.document.getElementById('quarto-view-source') ||
-                       window.document.getElementById('quarto-code-tools-source');
-    if (viewSource) {
-      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
-      viewSource.addEventListener("click", function(e) {
-        if (sourceUrl) {
-          // rstudio viewer pane
-          if (/\bcapabilities=\b/.test(window.location)) {
-            window.open(sourceUrl);
-          } else {
-            window.location.href = sourceUrl;
-          }
-        } else {
-          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
-          modal.show();
-        }
-        return false;
-      });
-    }
-    function toggleCodeHandler(show) {
-      return function(e) {
-        const cellDetails = window.document.querySelectorAll(".cell details.code-fold");
-        for (let i=0; i<cellDetails.length; i++) {
-          const details = cellDetails[i];
-          if (show) {
-            details.open = true;
-          } else {
-            details.removeAttribute("open");
-          }
-        }
-        const cellCodeDivs = window.document.querySelectorAll(".cell div.sourceCode.cell-code");
-        const fromCls = show ? "hidden" : "unhidden";
-        const toCls = show ? "unhidden" : "hidden";
-        for (let i=0; i<cellCodeDivs.length; i++) {
-          const codeDiv = cellCodeDivs[i];
-          if (codeDiv.classList.contains(fromCls)) {
-            codeDiv.classList.remove(fromCls);
-            codeDiv.classList.add(toCls);
-          } 
-        }
-        return false;
-      }
-    }
-    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
-    if (hideAllCode) {
-      hideAllCode.addEventListener("click", toggleCodeHandler(false));
-    }
-    const showAllCode = window.document.getElementById("quarto-show-all-code");
-    if (showAllCode) {
-      showAllCode.addEventListener("click", toggleCodeHandler(true));
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
@@ -729,59 +637,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       }
     }
   });
-  </script><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Operations Research Prototypes"</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="in">```{r, echo=FALSE, message=FALSE}</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>bib_lines <span class="ot">&lt;-</span> <span class="fu">readLines</span>(<span class="st">"references.bib"</span>)</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>keys <span class="ot">&lt;-</span> <span class="fu">gsub</span>(<span class="st">"^@.*</span><span class="sc">\\</span><span class="st">{(.*),.*"</span>, <span class="st">"</span><span class="sc">\\</span><span class="st">1"</span>, <span class="fu">grep</span>(<span class="st">"^@"</span>, bib_lines, <span class="at">value =</span> <span class="cn">TRUE</span>))</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>cite_pub <span class="ot">&lt;-</span> <span class="cf">function</span>(key) {</span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  idx <span class="ot">&lt;-</span> <span class="fu">which</span>(keys <span class="sc">==</span> key)</span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">length</span>(idx) <span class="sc">==</span> <span class="dv">0</span>) <span class="fu">return</span>(<span class="fu">paste0</span>(<span class="st">"[Unknown: "</span>, key, <span class="st">"]"</span>))</span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  </span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Absolute URL pointing back to the main site's rendered HTML</span></span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">return</span>(<span class="fu">paste0</span>(<span class="st">"[["</span>, idx, <span class="st">"]](https://joelRMath.github.io/publications.html#ref-"</span>, key, <span class="st">"){target=</span><span class="sc">\"</span><span class="st">_blank</span><span class="sc">\"</span><span class="st">}"</span>))</span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>Welcome to my <span class="co">[</span><span class="ot">Operations Research</span><span class="co">](https://www.informs.org/Explore/Operations-Research-Analytics)</span>{target="_blank"} portfolio. </span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>Operations Research and Analytics focus on transforming data into insights to make better decisions. To help navigate this site, my prototypes are organized into the three major analytical categories:</span>
-<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Descriptive Analytics:** Gives insight into past events using historical data.</span>
-<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Predictive Analytics:** Provides insight into what will happen in the future.</span>
-<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Prescriptive Analytics:** Helps with decision-making by providing actionable advice.</span>
-<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>**Please use the navigation bar above** to explore the interactive HTML reports.</span>
-<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a><span class="fu"># Methodological Foundations</span></span>
-<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>The operations research prototypes in this repository demonstrate practical applications of a rigorous mathematical toolkit. While these use-cases focus on operational workflows, the underlying methodologies rely on the same mathematical, statistical, and computational models I have published in peer-reviewed journals:</span>
-<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a><span class="fu">## Constrained Optimization &amp; Advanced Probability</span></span>
-<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>Workflow optimization relies on mathematical programming. My work applies constrained optimization (including linear and quadratic programming, and projection on polyhedral sets), simulated annealing heuristics, Markov chains, probability calculus, and maximum entropy models.</span>
-<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>*Peer-Reviewed Applications:* <span class="in">`r cite_pub("HS")`</span>, <span class="in">`r cite_pub("HSS")`</span></span>
-<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a><span class="fu">### Network Optimization &amp; Graph Algorithms</span></span>
-<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>Graph theory and network analysis are fundamental to operations research. My published work in this area includes analytical approximations for probabilities of edge-counts conditional to degrees, solutions to unipartite and bipartite generalized degree sequence problems (determining maximum graph size upon edge-rewiring given prescribed vertex degrees), algorithms with optimal time complexity, unsupervised clustering in large networks based on degree robust measures, and identification of community structures.</span>
-<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>*Peer-Reviewed Applications:* <span class="in">`r cite_pub("WAP")`</span>, <span class="in">`r cite_pub("recomb")`</span>, <span class="in">`r cite_pub("Prot")`</span>, <span class="in">`r cite_pub("JCB")`</span></span>
-<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a><span class="fu">## Stochastic Modeling &amp; Nonlinear Dynamical Systems</span></span>
-<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>Modeling operations under uncertainty relies on stochastic processes and dynamical systems. My published work includes globally convergent iterative methods for nonlinear algebraic systems, stochastic linear and nonlinear differential equations, partial differential equations (PDEs), bifurcation analysis, and first passage time problems in the context of coherence resonance for excitable systems.</span>
-<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>*Peer-Reviewed Applications:* <span class="in">`r cite_pub("MathB")`</span>, <span class="in">`r cite_pub("CR")`</span>, <span class="in">`r cite_pub("PNAS")`</span>, <span class="in">`r cite_pub("PRE")`</span>, <span class="in">`r cite_pub("NN")`</span></span>
-<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a><span class="fu">## Multivariate Statistics &amp; Large-Scale Data Analysis</span></span>
-<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>Extracting reliable signals from noisy data is fundamental to descriptive and predictive analytics. My published work applies multivariate statistical approaches, Monte Carlo-based permutation testing, and reverse engineering methodologies to large-scale datasets.</span>
-<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>*Peer-Reviewed Applications:* <span class="in">`r cite_pub("HIRD")`</span>, <span class="in">`r cite_pub("Equi")`</span>, <span class="in">`r cite_pub("Gexp")`</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
-</div></div></div></div></div>
+  </script>
 </div> <!-- /content -->
 
 

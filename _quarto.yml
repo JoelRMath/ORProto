@@ -7,7 +7,7 @@ project:
 website:
   title: "Operations Research Prototypes"
   navbar:
-    background: primary 
+    background: primary
     foreground: light
     left:
       - href: index.qmd
@@ -15,7 +15,16 @@ website:
       - text: Prescriptive Analytics
         menu:
           - text: "Optimizing Property Maintenance Prior to Inspection"
-            href: prototypes/nspire_model.html
+          - text: "Presentation Slides"
+            icon: easel
+            href: https://joelRMath.github.io/NSPIRE/slides/nspiresim_slides.html
+          - text: "Technical Report"
+            icon: file-text
+            href: https://joelRMath.github.io/NSPIRE/vignettes/nspire_model.html
+          - text: "GitHub Repository"
+            icon: github
+            href: https://github.com/joelRMath/NSPIRE
+          - text: "---"
           - text: "Anomaly Detection in Multivariate Time Series"
             href: prototypes/isoRouting.html
       - text: Descriptive Analytics
@@ -32,13 +41,3 @@ website:
         href: https://joelRMath.github.io/
       - icon: github
         href: https://github.com/joelRMath/ORProto
-
-format:
-  html:
-    theme: cosmo  
-    fontsize: 1.2em
-    css: styles.css
-    toc: true
-    code-fold: true
-    code-copy: true
-    code-tools: true
