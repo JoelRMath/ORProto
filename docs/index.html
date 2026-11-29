@@ -201,7 +201,51 @@ ul.task-list li input[type="checkbox"] {
 <li><strong>Predictive Analytics:</strong> Provides insight into what will happen in the future.</li>
 <li><strong>Prescriptive Analytics:</strong> Helps with decision-making by providing actionable advice.</li>
 </ul>
-<p><strong>Please use the navigation bar above</strong> to explore the interactive HTML reports.</p>
+<p>Each prototype below pairs a non-technical practical overview (with presentation slides for decision-makers) and a technical summary (with the full report and source code). You can also browse directly using the navigation bar above.</p>
+<section id="prototypes" class="level1">
+<h1>Prototypes</h1>
+<section id="prescriptive-analytics" class="level2">
+<h2 class="anchored" data-anchor-id="prescriptive-analytics">Prescriptive Analytics</h2>
+<div class="proto-entry">
+<div class="proto-title">
+<p>Optimizing Property Maintenance Prior to Inspection (NSPIRE)</p>
+</div>
+<ul>
+<li><strong>Practical Overview:</strong> Helps property management teams plan crew capacity, pre-inspection walkthroughs, and prep timelines to pass HUD inspections reliably while avoiding last-minute overtime spikes and unfinished backlogs.<br>
+<a href="https://joelRMath.github.io/NSPIRE/slides/nspiresim_slides.html" target="_blank">Presentation Slides</a></li>
+<li><strong>Technical Summary:</strong> Modular R (S4) Monte Carlo simulation engine combining a DAG task scheduler, Beta-PERT repair durations, context-aware transit friction, stochastic post-prep defect decay, and HUD random unit sampling.<br>
+<a href="https://joelRMath.github.io/NSPIRE/vignettes/nspire_model.html" target="_blank">Technical Report</a> · <a href="https://github.com/joelRMath/NSPIRE" target="_blank">GitHub Repository</a></li>
+</ul>
+</div>
+</section>
+<section id="predictive-analytics" class="level2">
+<h2 class="anchored" data-anchor-id="predictive-analytics">Predictive Analytics</h2>
+<div class="proto-entry">
+<div class="proto-title">
+<p>Anomaly Detection in Multivariate Time Series (<code>isoRouting</code>)</p>
+</div>
+<ul>
+<li><strong>Practical Overview:</strong> Flags unusual behavior across multiple equipment or operational metrics simultaneously and groups recurring fault patterns together so teams can route issues to the right fix faster.</li>
+<li><strong>Technical Summary:</strong> Unsupervised Isolation Forest framework paired with leaf-Hamming clustering for anomaly detection and diagnostic fault routing on multivariate telemetry.<br>
+<a href="prototypes/isoRouting.html">Technical Report</a></li>
+</ul>
+</div>
+</section>
+<section id="descriptive-analytics" class="level2">
+<h2 class="anchored" data-anchor-id="descriptive-analytics">Descriptive Analytics</h2>
+<div class="proto-entry">
+<div class="proto-title">
+<p>Analysis of a Service Requests Dataset (Boston 311)</p>
+</div>
+<ul>
+<li><strong>Practical Overview:</strong> Examines a full year of municipal maintenance requests to reveal where service backlogs accumulate, how long repairs typically take, and whether response times differ across neighborhoods.</li>
+<li><strong>Technical Summary:</strong> Empirical analysis of service request queues, resolution survival curves, and spatial autocorrelation (Global Moran’s <em>I</em> and LISA).<br>
+<a href="prototypes/boston_311_2024.html">Technical Report</a></li>
+</ul>
+</div>
+<hr>
+</section>
+</section>
 <section id="methodological-foundations" class="level1">
 <h1>Methodological Foundations</h1>
 <p>The operations research prototypes in this repository demonstrate practical applications of a rigorous mathematical toolkit. While these use-cases focus on operational workflows, the underlying methodologies rely on the same mathematical, statistical, and computational models I have published in peer-reviewed journals:</p>
@@ -211,13 +255,13 @@ ul.task-list li input[type="checkbox"] {
 <ul>
 <li><em>Peer-Reviewed Applications:</em> <a href="https://joelRMath.github.io/publications.html#ref-HS" target="_blank">[7]</a>, <a href="https://joelRMath.github.io/publications.html#ref-HSS" target="_blank">[8]</a></li>
 </ul>
-<section id="network-optimization-graph-algorithms" class="level3">
-<h3 class="anchored" data-anchor-id="network-optimization-graph-algorithms">Network Optimization &amp; Graph Algorithms</h3>
+</section>
+<section id="network-optimization-graph-algorithms" class="level2">
+<h2 class="anchored" data-anchor-id="network-optimization-graph-algorithms">Network Optimization &amp; Graph Algorithms</h2>
 <p>Graph theory and network analysis are fundamental to operations research. My published work in this area includes analytical approximations for probabilities of edge-counts conditional to degrees, solutions to unipartite and bipartite generalized degree sequence problems (determining maximum graph size upon edge-rewiring given prescribed vertex degrees), algorithms with optimal time complexity, unsupervised clustering in large networks based on degree robust measures, and identification of community structures.</p>
 <ul>
 <li><em>Peer-Reviewed Applications:</em> <a href="https://joelRMath.github.io/publications.html#ref-WAP" target="_blank">[4]</a>, <a href="https://joelRMath.github.io/publications.html#ref-recomb" target="_blank">[13]</a>, <a href="https://joelRMath.github.io/publications.html#ref-Prot" target="_blank">[14]</a>, <a href="https://joelRMath.github.io/publications.html#ref-JCB" target="_blank">[15]</a></li>
 </ul>
-</section>
 </section>
 <section id="stochastic-modeling-nonlinear-dynamical-systems" class="level2">
 <h2 class="anchored" data-anchor-id="stochastic-modeling-nonlinear-dynamical-systems">Stochastic Modeling &amp; Nonlinear Dynamical Systems</h2>
