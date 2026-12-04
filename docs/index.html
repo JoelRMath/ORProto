@@ -119,11 +119,6 @@ ul.task-list li input[type="checkbox"] {
 </i> 
  <span class="dropdown-text">GitHub Repository</span></a>
   </li>  
-        <li><hr class="dropdown-divider"></li>
-        <li>
-    <a class="dropdown-item" href="./prototypes/isoRouting.html">
- <span class="dropdown-text">Anomaly Detection in Multivariate Time Series</span></a>
-  </li>  
     </ul>
   </li>
   <li class="nav-item dropdown ">
@@ -131,9 +126,21 @@ ul.task-list li input[type="checkbox"] {
  <span class="menu-text">Descriptive Analytics</span>
     </a>
     <ul class="dropdown-menu" aria-labelledby="nav-menu-descriptive-analytics">    
+        <li class="dropdown-header">Analysis of a Service Requests Dataset</li>
         <li>
-    <a class="dropdown-item" href="./prototypes/boston_311_2024.html">
- <span class="dropdown-text">Analysis of a Service Requests Dataset</span></a>
+    <a class="dropdown-item" href="https://joelRMath.github.io/descanalytics/slides/boston_311_slides.html"><i class="bi bi-easel" role="img">
+</i> 
+ <span class="dropdown-text">Presentation Slides</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://joelRMath.github.io/descanalytics/report/boston_311_2024.html"><i class="bi bi-file-text" role="img">
+</i> 
+ <span class="dropdown-text">Technical Report</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://github.com/joelRMath/descanalytics"><i class="bi bi-github" role="img">
+</i> 
+ <span class="dropdown-text">GitHub Repository</span></a>
   </li>  
     </ul>
   </li>
@@ -238,9 +245,10 @@ ul.task-list li input[type="checkbox"] {
 <p>Analysis of a Service Requests Dataset (Boston 311)</p>
 </div>
 <ul>
-<li><strong>Practical Overview:</strong> Examines a full year of municipal maintenance requests to reveal where service backlogs accumulate, how long repairs typically take, and whether response times differ across neighborhoods.</li>
-<li><strong>Technical Summary:</strong> Empirical analysis of service request queues, resolution survival curves, and spatial autocorrelation (Global Moran’s <em>I</em> and LISA).<br>
-<a href="prototypes/boston_311_2024.html">Technical Report</a></li>
+<li><strong>Practical Overview:</strong> Examines a full year of municipal maintenance requests to reveal where service backlogs accumulate, how resolution speed differs across teams and intake channels, where localized geographic pockets slow response times, and what operational signals hide in technician closure notes.<br>
+<a href="https://joelRMath.github.io/descanalytics/slides/boston_311_slides.html" target="_blank">Presentation Slides</a></li>
+<li><strong>Technical Summary:</strong> End-to-end R/Python analytics framework combining open-backlog wave detection (Hartigan’s Dip Test), non-parametric SLA driver ranking (Volume-Weighted K-S), right-censored survival and Cox proportional-hazards modeling, log-scaled weekly queueing clearance ratios, spatial autocorrelation (Global Moran’s <em>I</em> and LISA), and deterministic text signal extraction (EMI/NPMI) with local LLM guardrails.<br>
+<a href="https://joelRMath.github.io/descanalytics/report/boston_311_2024.html" target="_blank">Technical Report</a> · <a href="https://github.com/joelRMath/descanalytics" target="_blank">GitHub Repository</a></li>
 </ul>
 </div>
 <hr>

@@ -60,7 +60,7 @@
     "href": "index.html#descriptive-analytics",
     "title": "Operations Research Prototypes",
     "section": "Descriptive Analytics",
-    "text": "Descriptive Analytics\n\n\nAnalysis of a Service Requests Dataset (Boston 311)\n\n\nPractical Overview: Examines a full year of municipal maintenance requests to reveal where service backlogs accumulate, how long repairs typically take, and whether response times differ across neighborhoods.\nTechnical Summary: Empirical analysis of service request queues, resolution survival curves, and spatial autocorrelation (Global Moran’s I and LISA).\nTechnical Report"
+    "text": "Descriptive Analytics\n\n\nAnalysis of a Service Requests Dataset (Boston 311)\n\n\nPractical Overview: Examines a full year of municipal maintenance requests to reveal where service backlogs accumulate, how resolution speed differs across teams and intake channels, where localized geographic pockets slow response times, and what operational signals hide in technician closure notes.\nPresentation Slides\nTechnical Summary: End-to-end R/Python analytics framework combining open-backlog wave detection (Hartigan’s Dip Test), non-parametric SLA driver ranking (Volume-Weighted K-S), right-censored survival and Cox proportional-hazards modeling, log-scaled weekly queueing clearance ratios, spatial autocorrelation (Global Moran’s I and LISA), and deterministic text signal extraction (EMI/NPMI) with local LLM guardrails.\nTechnical Report · GitHub Repository"
   },
   {
     "objectID": "index.html#network-optimization-graph-algorithms",

@@ -24,13 +24,18 @@ website:
           - text: "GitHub Repository"
             icon: github
             href: https://github.com/joelRMath/NSPIRE
-          - text: "---"
-          - text: "Anomaly Detection in Multivariate Time Series"
-            href: prototypes/isoRouting.html
       - text: Descriptive Analytics
         menu:
           - text: "Analysis of a Service Requests Dataset"
-            href: prototypes/boston_311_2024.html
+          - text: "Presentation Slides"
+            icon: easel
+            href: https://joelRMath.github.io/descanalytics/slides/boston_311_slides.html
+          - text: "Technical Report"
+            icon: file-text
+            href: https://joelRMath.github.io/descanalytics/report/boston_311_2024.html
+          - text: "GitHub Repository"
+            icon: github
+            href: https://github.com/joelRMath/descanalytics
       - text: Predictive Analytics
         menu:
           - text: "Anomaly Detection in Multivariate Time Series"
