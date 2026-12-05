@@ -1,0 +1,128 @@
+---
+title: "Detecting and Categorizing Equipment Faults"
+subtitle: "Example: Flagging Known and Emerging Issues in Multi-Sensor HVAC Data."
+author: "Joël R. Pradines, Ph.D."
+format:
+  revealjs:
+    theme: [default, custom.scss]
+    width: 1280
+    height: 720
+    margin: 0.04
+    controls: true
+    slide-number: true
+    embed-resources: true
+    transition: fade
+    footer: "Operations Research Prototypes · Equipment Fault Routing"
+---
+
+```{r}
+#| label: setup
+#| include: false
+
+library(isoRouting)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(lubridate)
+library(scales)
+
+# Load bundled Turin HVAC dataset
+data("hvac_features", package = "isoRouting")
+
+# Locate the 6-month summer shutdown gap to separate Year 1 (Baseline) & Year 2 (Stream)
+time_diffs <- as.numeric(difftime(
+  hvac_features$timestamp[-1],
+  hvac_features$timestamp[-nrow(hvac_features)],
+  units = "secs"
+))
+major_gap_idx <- which.max(time_diffs)
+
+baseline_raw <- hvac_features |> slice(1:major_gap_idx)
+stream_raw   <- hvac_features |> slice((major_gap_idx + 1):n())
+
+# Shared clean slide theme
+theme_slide <- function(base_size = 13) {
+  theme_minimal(base_size = base_size) +
+    theme(
+      plot.title       = element_text(face = "bold", color = "#041e49", size = rel(1.12)),
+      plot.subtitle    = element_text(color = "#4b5563", size = rel(0.88), margin = margin(b = 8)),
+      axis.title       = element_text(face = "bold", color = "#374151", size = rel(0.92)),
+      axis.text        = element_text(color = "#374151"),
+      strip.text       = element_text(face = "bold", color = "#041e49", hjust = 0),
+      strip.background = element_rect(fill = "#f3f4f6", color = NA),
+      panel.grid.minor = element_blank(),
+      legend.position  = "top",
+      legend.title     = element_blank()
+    )
+}
+```
+
+## Reading Multiple Equipment Sensors Together
+
+:::: {.split-fig}
+::: {.split-chart}
+```{r}
+#| label: slide-raw-sensors-week
+#| echo: false
+#| warning: false
+#| fig-width: 8.2
+#| fig-height: 5.8
+#| dpi: 200
+
+sensor_labels <- c(
+  t_supply   = "Supply Air Temp (°C)",
+  energy     = "Energy Use (kWh)",
+  t_return   = "Return Air Temp (°C)",
+  rh_outdoor = "Outdoor Humidity (%)",
+  rh_supply  = "Supply Humidity (%)"
+)
+
+hvac_week <- hvac_features |>
+  filter(
+    timestamp >= ymd("2019-11-01", tz = "UTC"),
+    timestamp <  ymd("2019-11-08", tz = "UTC")
+  ) |>
+  select(timestamp, all_of(names(sensor_labels))) |>
+  pivot_longer(-timestamp, names_to = "sensor", values_to = "value") |>
+  mutate(
+    sensor_label = factor(sensor_labels[sensor], levels = unname(sensor_labels))
+  )
+
+ggplot(hvac_week, aes(x = timestamp, y = value, color = sensor_label)) +
+  geom_line(linewidth = 0.72, alpha = 0.9) +
+  facet_wrap(~ sensor_label, ncol = 1, scales = "free_y") +
+  scale_x_datetime(date_breaks = "1 day", date_labels = "%b %d") +
+  scale_y_continuous(n.breaks = 3) +
+  scale_color_manual(
+    values = c(
+      "Energy Use (kWh)"     = "#2780e3",
+      "Supply Air Temp (°C)" = "#d73027",
+      "Return Air Temp (°C)" = "#f59e0b",
+      "Supply Humidity (%)"  = "#0d9488",
+      "Outdoor Humidity (%)" = "#7c3aed"
+    )
+  ) +
+  labs(
+    title    = "One Week of Live HVAC Sensor Readings",
+    subtitle = "Five of the ten monitored channels polled every 15 minutes (Nov 1–7, 2019).",
+    x        = NULL,
+    y        = NULL
+  ) +
+  theme_slide(base_size = 11.8) +
+  theme(
+    legend.position = "none",
+    panel.spacing   = unit(0.32, "lines")
+  )
+```
+:::
+
+::: {.callout-side}
+**A Common Starting Point:** Equipment monitoring typically begins with high and low limits on individual gauges—a safeguard for threshold breaches.
+
+**Using Sensors Together:** When a machine has multiple sensors installed, reading their **combined values** adds context. Because energy, temperature, and humidity interact as one linked system, comparing them together reveals operating patterns that no single gauge shows on its own.
+
+::: {.ops-note}
+**The Opportunity:** Combining multiple sensors is not a trivial task, yet it is feasible to detect unusual combinations automatically and group them into fault categories.
+:::
+:::
+::::

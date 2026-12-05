@@ -68,5 +68,19 @@
     "title": "Operations Research Prototypes",
     "section": "Network Optimization & Graph Algorithms",
     "text": "Network Optimization & Graph Algorithms\nGraph theory and network analysis are fundamental to operations research. My published work in this area includes analytical approximations for probabilities of edge-counts conditional to degrees, solutions to unipartite and bipartite generalized degree sequence problems (determining maximum graph size upon edge-rewiring given prescribed vertex degrees), algorithms with optimal time complexity, unsupervised clustering in large networks based on degree robust measures, and identification of community structures.\n\nPeer-Reviewed Applications: [4], [13], [14], [15]"
+  },
+  {
+    "objectID": "slides/isoRouting_slides.html#why-simple-sensor-alarms-miss-real-problems",
+    "href": "slides/isoRouting_slides.html#why-simple-sensor-alarms-miss-real-problems",
+    "title": "Detecting and Categorizing Equipment Faults",
+    "section": "Why Simple Sensor Alarms Miss Real Problems",
+    "text": "Why Simple Sensor Alarms Miss Real Problems\n\n\n\n\n\n\n\n\n\n\n\n\n\nThe Usual Approach: Most building alarms watch one gauge at a time—for example, firing an alert if supply air passes a fixed temperature limit.\nWhy That Fails: Equipment jumps sharply between standby, partial, and full load, and its sensors move together as one linked system. A 24°C supply reading is completely routine during morning warm-up—but a major red flag if power is off or the room is already hot.\n\nThe Goal: Instead of babysitting fragile single-sensor limits, spot unusual combinations across all sensors at once—and sort them into clear, actionable fault types."
+  },
+  {
+    "objectID": "slides/isoRouting_slides.html#reading-multiple-equipment-sensors-together",
+    "href": "slides/isoRouting_slides.html#reading-multiple-equipment-sensors-together",
+    "title": "Detecting and Categorizing Equipment Faults",
+    "section": "Reading Multiple Equipment Sensors Together",
+    "text": "Reading Multiple Equipment Sensors Together\n\n\n\n\n\n\n\n\n\n\n\n\n\nA Common Starting Point: Equipment monitoring typically begins with high and low limits on individual gauges—a safeguard for threshold breaches.\nUsing Sensors Together: When a machine has multiple sensors installed, reading their combined values adds context. Because energy, temperature, and humidity interact as one linked system, comparing them together reveals operating patterns that no single gauge shows on its own.\n\nThe Opportunity: Combining multiple sensors is not a trivial task, yet it is feasible to detect unusual combinations automatically and group them into fault categories."
   }
 ]
