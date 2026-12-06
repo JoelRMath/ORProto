@@ -158,7 +158,7 @@
     "href": "slides/isoRouting_slides.html#grouping-anomalies-into-fault-categories-season-1",
     "title": "Detecting and Categorizing Equipment Faults",
     "section": "Grouping Anomalies into Fault Categories (Season 1)",
-    "text": "Grouping Anomalies into Fault Categories (Season 1)\n\n\n\n\n\n\n\n\n\n\n\n\n\nFrom Alerts to Categories: An anomaly score flags that a reading is unusual, not what type of issue it is. Sorting alerts into groups turns raw flags into recognizable fault types.\nMeasuring Similarity: Flagged events are compared by how often they land in the same groups, then split into categories. The map summarizes those distances in two dimensions so nearby points share similar sensor patterns.\n\nFour Season 1 Categories: The 129 flagged time points separate into 4 groups—forming a reference catalog before we inspect what each group represents physically."
+    "text": "Grouping Anomalies into Fault Categories (Season 1)\n\n\n\n\n\n\n\n\n\n\n\n\n\nFrom Alerts to Categories: A high anomaly score flags an unusual reading, but not what type of issue it is. Clustering alerts into groups yields recognizable fault types.\nBuilding the Tree: Flagged events are compared by how often they stay together during anomaly scoring. Hierarchical clustering then divides them into distinct branches—events joining lower on the tree share closer sensor behavior.\n\nFour Categories in Season 1: Cutting the tree at the dashed line optimally separates the 129 flagged time points into 4 groups—forming a reference catalog which we can next inspect to diagnose faults."
   },
   {
     "objectID": "slides/isoRouting_slides.html#grouping-anomalies-into-fault-categories-season-1-1",
@@ -193,13 +193,34 @@
     "href": "slides/isoRouting_slides.html#routing-incoming-telemetry-without-retraining-season-2",
     "title": "Detecting and Categorizing Equipment Faults",
     "section": "Routing Incoming Telemetry Without Retraining (Season 2)",
-    "text": "Routing Incoming Telemetry Without Retraining (Season 2)\n\n\n\n\n\n\n\n\n\n\n\n\n\nZero Retraining: All 16,634 Season 2 readings pass through the locked Season 1 model and are compared against each archetype’s similarity boundary.\nThree-Way Triage:\nBackground (98.9%): Normal operation below 0.60.\nKnown Archetypes (166): Matched to Season 1 patterns, including milder occurrences below 0.60.\nNovel Anomalies (17): High-scoring events (&gt;= 0.60) outside every Season 1 boundary.\n\nProtecting the Catalog: Rather than forcing unseen faults into an old label, the router quarantines all 17 novel events for dedicated inspection next."
+    "text": "Routing Incoming Telemetry Without Retraining (Season 2)\n\n\n\n\n\n\n\n\n\n\n\n\n\nNo Retraining: All 16,634 Season 2 readings pass through the locked Season 1 model and are compared against each archetype’s similarity boundary.\nThree-Way Triage:\nBackground (98.9%): Normal operation below 0.60.\nKnown Archetypes (166): Matched to Season 1 patterns, including milder occurrences below 0.60.\nNovel Anomalies (17): High-scoring events (&gt;= 0.60) outside every Season 1 boundary.\n\nIsolating Unseen Faults: Rather than forcing unseen faults into an old label, the router quarantines all 17 novel events for inspection next."
   },
   {
     "objectID": "slides/isoRouting_slides.html#diagnosing-the-four-novel-modes-season-2",
     "href": "slides/isoRouting_slides.html#diagnosing-the-four-novel-modes-season-2",
     "title": "Detecting and Categorizing Equipment Faults",
     "section": "Diagnosing the Four Novel Modes (Season 2)",
-    "text": "Diagnosing the Four Novel Modes (Season 2)\n\n\n\n\n\n\n\n\n\n\n\n\n\nClustering the Unknowns: Rather than retraining on all data, the 17 novel events are clustered separately into 4 new distinct modes across two seasonal windows.\nNovel 1: 1-hr power pulse; supply cools as return warms (damper flush).\nNovel 2: Sustained supply surge at zero power (possible stuck valve).\nNovel 3: Power step-up with sharp coil cooling (cooling / defrost).\nNovel 4: Power step-up after rising return humidity (dehumidification).\n\nClosing the Loop: Each novel mode can now be escalated for inspection—or promoted into the fault catalog for automated routing going forward."
+    "text": "Diagnosing the Four Novel Modes (Season 2)\n\n\n\n\n\n\n\n\n\n\n\n\n\nClustering the Unknowns: The 17 novel events are clustered separately, yielding an optimal split of 4 new distinct archetypes.\nNovel 1: 1-hr power pulse; supply cools as return warms (damper flush).\nNovel 2: Sustained supply surge at zero power (possible stuck valve).\nNovel 3: Power step-up with sharp coil cooling (cooling / defrost).\nNovel 4: Power step-up after rising return humidity (dehumidification).\n\nClosing the Loop: Each novel mode can now be escalated for inspection and/or promoted into the fault catalog for automated routing going forward."
+  },
+  {
+    "objectID": "slides/isoRouting_slides.html#identifying-signals-that-help-detection-seasons-1-2",
+    "href": "slides/isoRouting_slides.html#identifying-signals-that-help-detection-seasons-1-2",
+    "title": "Detecting and Categorizing Equipment Faults",
+    "section": "Identifying Signals That Help Detection (Seasons 1 + 2)",
+    "text": "Identifying Signals That Help Detection (Seasons 1 + 2)\n\n\n\n\n\n\n\n\n\n\n\n\n\nExample: Because power and energy step between low, medium, and high levels, counting how long the unit stays in each mode seems like a useful addition.\nResult: Adding those six duration counters reduces time points scoring 0.60 or above from 191 to 15—an effect confirmed even when tested at fixed signal count. Routine schedule swings in those counters dilute separation in the model.\n\nFast Screening: Because scoring runs in seconds, candidate signals can be audited individually—retaining those that sharpen anomalies and dropping those that blur them."
+  },
+  {
+    "objectID": "slides/isoRouting_slides.html#choosing-the-anomaly-score-cutoff-season-1",
+    "href": "slides/isoRouting_slides.html#choosing-the-anomaly-score-cutoff-season-1",
+    "title": "Detecting and Categorizing Equipment Faults",
+    "section": "Choosing the Anomaly Score Cutoff (Season 1)",
+    "text": "Choosing the Anomaly Score Cutoff (Season 1)\n\n\n\n\n\n\n\n\n\n\n\n\n\nThe Trade-Off: Setting the cutoff too low pulls routine operating variation into the alert pool. Setting it too high leaves too few events to identify recurring patterns.\nTesting Cutoffs: Sweeping candidate cutoffs on Season 1 tracks alert volume alongside whether flagged events split into distinct groups (Dip(D)) while showing broken sensor relationships (LID).\n\nSelecting 0.60: Between 0.59 and 0.61, group separation peaks and dependency breaks stay elevated before declining. Fixing the cutoff at 0.60 yields a clean tail (129 events) ready to categorize next."
+  },
+  {
+    "objectID": "slides/isoRouting_slides.html#key-takeaways-from-alerts-to-action",
+    "href": "slides/isoRouting_slides.html#key-takeaways-from-alerts-to-action",
+    "title": "Detecting and Categorizing Equipment Faults",
+    "section": "Key Takeaways: From Alerts to Action",
+    "text": "Key Takeaways: From Alerts to Action\n\n\n\nThe isoRouting R Package (MIT License)\nAll diagnostics and figures in this deck were generated with isoRouting (author: Joël R. Pradines)—a free, open-source toolkit ready to audit, adapt, and deploy at zero licensing cost.\ngithub.com/joelRMath/isoRouting\n\n\nTechnicians Stay in the Loop\nThe package groups recurring sensor patterns automatically, without replacing domain expertise. A technician inspects each archetype’s raw sensor profile once to diagnose the physical cause and set the response.\n\n\n\n\n\nFaster Triage, Smarter Escalation\nTurning generic alarms into named fault types lets teams send the right technician and parts—or skip routine cycles. Unseen patterns trigger a high-priority alert rather than hiding under an old label.\n\n\nBeyond HVAC to Other Equipment\nHVAC was only the test case. Compact, low-cost sensor retrofits make this workflow practical—physically and financially—for elevators, boilers, pumps, chillers, and industrial motors.\n\n\n\nOperational Impact: Pair affordable equipment sensors with an open-source fault router, and maintenance shifts from chasing unexplained alarms to acting on a living catalog of known—and newly emerging—failure modes."
   }
 ]
