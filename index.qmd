@@ -47,9 +47,10 @@ Optimizing Property Maintenance Prior to Inspection (NSPIRE)
 Anomaly Detection in Multivariate Time Series (`isoRouting`)
 :::
 
-- **Practical Overview:** Flags unusual behavior across multiple equipment or operational metrics simultaneously and groups recurring fault patterns together so teams can route issues to the right fix faster.
-- **Technical Summary:** Unsupervised Isolation Forest framework paired with leaf-Hamming clustering for anomaly detection and diagnostic fault routing on multivariate telemetry.  
-  [Technical Report](prototypes/isoRouting.html)
+- **Practical Overview:** Flags unusual behavior across multiple equipment sensors simultaneously, groups recurring fault patterns into a reusable catalog, and quarantines unseen failure modes for high-priority inspection.  
+  [Presentation Slides](slides/isoRouting_slides.html){target="_blank"}
+- **Technical Summary:** Modular R (S4) package combining an unsupervised Isolation Forest with leaf-Hamming DIANA clustering, cluster-radius stream routing, and dedicated novelty isolation on multivariate telemetry.  
+  [Technical Report](prototypes/isoRouting.html){target="_blank"} · [GitHub Repository](https://github.com/joelRMath/isoRouting){target="_blank"}
 ::::
 
 ## Descriptive Analytics

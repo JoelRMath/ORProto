@@ -149,9 +149,21 @@ ul.task-list li input[type="checkbox"] {
  <span class="menu-text">Predictive Analytics</span>
     </a>
     <ul class="dropdown-menu" aria-labelledby="nav-menu-predictive-analytics">    
+        <li class="dropdown-header">Anomaly Detection in Multivariate Time Series</li>
         <li>
-    <a class="dropdown-item" href="./prototypes/isoRouting.html">
- <span class="dropdown-text">Anomaly Detection in Multivariate Time Series</span></a>
+    <a class="dropdown-item" href="./slides/isoRouting_slides.html"><i class="bi bi-easel" role="img">
+</i> 
+ <span class="dropdown-text">Presentation Slides</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./prototypes/isoRouting.html"><i class="bi bi-file-text" role="img">
+</i> 
+ <span class="dropdown-text">Technical Report</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://github.com/joelRMath/isoRouting"><i class="bi bi-github" role="img">
+</i> 
+ <span class="dropdown-text">GitHub Repository</span></a>
   </li>  
     </ul>
   </li>
@@ -232,9 +244,10 @@ ul.task-list li input[type="checkbox"] {
 <p>Anomaly Detection in Multivariate Time Series (<code>isoRouting</code>)</p>
 </div>
 <ul>
-<li><strong>Practical Overview:</strong> Flags unusual behavior across multiple equipment or operational metrics simultaneously and groups recurring fault patterns together so teams can route issues to the right fix faster.</li>
-<li><strong>Technical Summary:</strong> Unsupervised Isolation Forest framework paired with leaf-Hamming clustering for anomaly detection and diagnostic fault routing on multivariate telemetry.<br>
-<a href="prototypes/isoRouting.html">Technical Report</a></li>
+<li><strong>Practical Overview:</strong> Flags unusual behavior across multiple equipment sensors simultaneously, groups recurring fault patterns into a reusable catalog, and quarantines unseen failure modes for high-priority inspection.<br>
+<a href="slides/isoRouting_slides.html" target="_blank">Presentation Slides</a></li>
+<li><strong>Technical Summary:</strong> Modular R (S4) package combining an unsupervised Isolation Forest with leaf-Hamming DIANA clustering, cluster-radius stream routing, and dedicated novelty isolation on multivariate telemetry.<br>
+<a href="prototypes/isoRouting.html" target="_blank">Technical Report</a> · <a href="https://github.com/joelRMath/isoRouting" target="_blank">GitHub Repository</a></li>
 </ul>
 </div>
 </section>

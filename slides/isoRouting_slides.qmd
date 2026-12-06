@@ -2,6 +2,7 @@
 title: "Detecting and Categorizing Equipment Faults"
 subtitle: "Example: Flagging Known and Emerging Issues in Multi-Sensor HVAC Data."
 author: "Joël R. Pradines, Ph.D."
+date: today
 format:
   revealjs:
     theme: [default, custom.scss]

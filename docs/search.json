@@ -53,7 +53,7 @@
     "href": "index.html#predictive-analytics",
     "title": "Operations Research Prototypes",
     "section": "Predictive Analytics",
-    "text": "Predictive Analytics\n\n\nAnomaly Detection in Multivariate Time Series (isoRouting)\n\n\nPractical Overview: Flags unusual behavior across multiple equipment or operational metrics simultaneously and groups recurring fault patterns together so teams can route issues to the right fix faster.\nTechnical Summary: Unsupervised Isolation Forest framework paired with leaf-Hamming clustering for anomaly detection and diagnostic fault routing on multivariate telemetry.\nTechnical Report"
+    "text": "Predictive Analytics\n\n\nAnomaly Detection in Multivariate Time Series (isoRouting)\n\n\nPractical Overview: Flags unusual behavior across multiple equipment sensors simultaneously, groups recurring fault patterns into a reusable catalog, and quarantines unseen failure modes for high-priority inspection.\nPresentation Slides\nTechnical Summary: Modular R (S4) package combining an unsupervised Isolation Forest with leaf-Hamming DIANA clustering, cluster-radius stream routing, and dedicated novelty isolation on multivariate telemetry.\nTechnical Report · GitHub Repository"
   },
   {
     "objectID": "index.html#descriptive-analytics",

@@ -4,6 +4,7 @@ project:
   resources:
     - "prototypes/*.html"
     - "slides/*.html"
+    - "slides/*_files/**"
 
 website:
   title: "Operations Research Prototypes"
@@ -40,7 +41,15 @@ website:
       - text: Predictive Analytics
         menu:
           - text: "Anomaly Detection in Multivariate Time Series"
+          - text: "Presentation Slides"
+            icon: easel
+            href: slides/isoRouting_slides.html
+          - text: "Technical Report"
+            icon: file-text
             href: prototypes/isoRouting.html
+          - text: "GitHub Repository"
+            icon: github
+            href: https://github.com/joelRMath/isoRouting
     right:
       - text: "Back to Main Site"
         icon: arrow-up-right-square
