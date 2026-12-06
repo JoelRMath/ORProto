@@ -25,6 +25,7 @@ library(tidyr)
 library(ggplot2)
 library(lubridate)
 library(scales)
+library(patchwork)
 
 # Load bundled Turin HVAC dataset
 data("hvac_features", package = "isoRouting")
@@ -126,3 +127,1266 @@ ggplot(hvac_week, aes(x = timestamp, y = value, color = sensor_label)) +
 :::
 :::
 ::::
+
+## Finding Unusual Combinations Across Sensors
+
+::::: {.split-fig}
+:::: {.split-chart}
+```{r}
+#| label: slide-2d-intuition
+#| echo: false
+#| warning: false
+#| fig-width: 8.2
+#| fig-height: 4.9
+#| dpi: 200
+
+set.seed(42)
+hvac_sample <- hvac_features |>
+  select(t_return, t_supply, energy) |>
+  drop_na() |>
+  slice_sample(n = 2500)
+
+p_temp <- ggplot(hvac_sample, aes(x = t_return, y = t_supply)) +
+  geom_point(alpha = 0.18, size = 1.15, color = "#041e49") +
+  labs(
+    title    = "Closely Linked Sensors",
+    subtitle = "Main band vs. stray points",
+    x        = "Return Air Temp (°C)",
+    y        = "Supply Air Temp (°C)"
+  ) +
+  theme_slide(base_size = 12)
+
+p_energy <- ggplot(hvac_sample, aes(x = t_supply, y = energy)) +
+  geom_point(alpha = 0.18, size = 1.15, color = "#2780e3") +
+  labs(
+    title    = "Separate Operating Modes",
+    subtitle = "Load bands with sparse gaps",
+    x        = "Supply Air Temp (°C)",
+    y        = "Energy Use (kWh)"
+  ) +
+  theme_slide(base_size = 12)
+
+patchwork::wrap_plots(p_temp, p_energy, ncol = 2) +
+  patchwork::plot_annotation(
+    caption = "Random sample of 2,500 readings from the Turin HVAC telemetry (10 sensors total = 45 such pairs).",
+    theme   = theme(plot.caption = element_text(size = 9.5, color = "#6b7280", hjust = 0))
+  )
+```
+::::
+
+:::: {.callout-side}
+**Why It Is Difficult:** Dense areas mark normal operation, while lone points signal anomalies. Because normal operation forms complex geometric structures across **10 sensors at once** (45 sensor pairs), setting hand-crafted rules is not practical.
+
+**How It Is Solved:** Instead of mapping every normal shape, [an algorithm]{.method-tip data-tip="Isolation Forest" tabindex="0"} repeatedly splits the data with simple sensor cutoffs. Dense normal areas take many splits to single out a point; lone anomaly points stand apart in just a few steps, earning a high [anomaly score]{.method-tip data-tip="Scaled from 0 to 1" tabindex="0"}.
+
+::: {.ops-note}
+**Categorizing Faults:** Tracking how often two anomalies [land in the same groups]{.method-tip data-tip="Leaf-node Hamming distance" tabindex="0"} measures how similar they are—allowing automatic categorization.
+:::
+::::
+:::::
+
+## Application to Two Heating Seasons of HVAC Data
+
+::::: {.split-fig}
+:::: {.split-chart}
+```{r}
+#| label: slide-dataset-timeline
+#| echo: false
+#| warning: false
+#| fig-width: 8.2
+#| fig-height: 4.9
+#| dpi: 200
+
+n_sensors <- 10
+
+daily_cov <- bind_rows(
+  baseline_raw |> mutate(period = "Season 1: Baseline"),
+  stream_raw   |> mutate(period = "Season 2: Live Stream")
+) |>
+  mutate(
+    date   = as.Date(timestamp),
+    period = factor(period, levels = c("Season 1: Baseline", "Season 2: Live Stream"))
+  ) |>
+  count(date, period, name = "timestamps") |>
+  mutate(measurements = timestamps * n_sensors)
+
+s1_start <- min(as.Date(baseline_raw$timestamp))
+s1_end   <- max(as.Date(baseline_raw$timestamp))
+s2_start <- min(as.Date(stream_raw$timestamp))
+s2_end   <- max(as.Date(stream_raw$timestamp))
+
+s1_mid   <- s1_start + (s1_end - s1_start) / 2
+s2_mid   <- s2_start + (s2_end - s2_start) / 2
+gap_mid  <- s1_end + (s2_start - s1_end) / 2
+gap_mos  <- round(as.numeric(s2_start - s1_end) / 30.4)
+
+s1_lbl <- sprintf(
+  "Season 1: Baseline\n%s measurements (%s – %s)",
+  comma(nrow(baseline_raw) * n_sensors), format(s1_start, "%b %Y"), format(s1_end, "%b %Y")
+)
+s2_lbl <- sprintf(
+  "Season 2: Live Stream\n%s measurements (%s – %s)",
+  comma(nrow(stream_raw) * n_sensors), format(s2_start, "%b %Y"), format(s2_end, "%b %Y")
+)
+
+ggplot(daily_cov, aes(x = date, y = measurements, fill = period)) +
+  annotate(
+    "rect",
+    xmin = s1_end + 1, xmax = s2_start - 1,
+    ymin = 0, ymax = 960,
+    fill = "#f3f4f6", color = "#d1d5db", linetype = "dashed", linewidth = 0.4
+  ) +
+  geom_col(width = 1, alpha = 0.9) +
+  annotate(
+    "text", x = gap_mid, y = 480,
+    label = sprintf("~%d-month\nsummer gap", gap_mos),
+    color = "#6b7280", size = 3.5, fontface = "italic", lineheight = 1.15
+  ) +
+  annotate(
+    "text", x = s1_mid, y = 1110, label = s1_lbl,
+    color = "#041e49", size = 3.5, fontface = "bold", lineheight = 1.15
+  ) +
+  annotate(
+    "text", x = s2_mid, y = 1110, label = s2_lbl,
+    color = "#0d9488", size = 3.5, fontface = "bold", lineheight = 1.15
+  ) +
+  scale_fill_manual(
+    values = c("Season 1: Baseline" = "#2780e3", "Season 2: Live Stream" = "#0d9488")
+  ) +
+  scale_x_date(date_breaks = "3 months", date_labels = "%b %Y") +
+  scale_y_continuous(breaks = c(0, 480, 960)) +
+  coord_cartesian(ylim = c(0, 1240)) +
+  labs(
+    title    = "Daily Sensor Measurements Across Two Heating Seasons",
+    subtitle = "10 HVAC channels recorded every 15 minutes (960 measurements per day).",
+    x        = NULL,
+    y        = "Measurements per Day"
+  ) +
+  theme_slide(base_size = 12) +
+  theme(legend.position = "none")
+```
+::::
+
+:::: {.callout-side}
+**Sensor Record:** Ten channels—indoor and outdoor temperature, humidity, setpoint, power, and energy—polled every 15 minutes across two heating seasons in an R&D building.
+
+**Baseline vs. Live Test:** A 6-month summer shutdown splits the dataset in two. **Season 1** establishes normal behavior and recurring fault categories; **Season 2** is evaluated against those locked rules to test live monitoring.
+
+::: {.ops-note}
+**Minimal Preparation:** Short multi-day outages remain untouched with no artificial filler values, and the method starts [without pre-labeled failure logs]{.method-tip data-tip="Unsupervised fault learning" tabindex="0"}.
+:::
+::::
+:::::
+
+## Preparing Sensor Data for Detection
+
+::::: {.split-fig}
+:::: {.split-chart}
+```{r}
+#| label: slide-feature-engineering
+#| echo: false
+#| warning: false
+#| fig-width: 8.2
+#| fig-height: 4.9
+#| dpi: 200
+
+eng_sample <- baseline_raw |>
+  select(supply_delta, d_t_supply_15m) |>
+  drop_na()
+
+p_gap <- ggplot(eng_sample, aes(x = supply_delta)) +
+  geom_histogram(bins = 75, fill = "#2780e3", color = "white", linewidth = 0.15, alpha = 0.9) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = "#4b5563", linewidth = 0.55) +
+  annotate(
+    "text", x = -0.35, y = Inf, label = "← Cooling",
+    hjust = 1, vjust = 1.6, size = 3.2, color = "#041e49", fontface = "bold"
+  ) +
+  annotate(
+    "text", x = 0.35, y = Inf, label = "Heating →",
+    hjust = 0, vjust = 1.6, size = 3.2, color = "#041e49", fontface = "bold"
+  ) +
+  scale_y_continuous(labels = comma, expand = expansion(mult = c(0, 0.16))) +
+  labs(
+    title    = "Sensor Gaps",
+    subtitle = "Supply minus return temp separates modes",
+    x        = "Supply − Return Temp (°C)",
+    y        = "Measurements"
+  ) +
+  theme_slide(base_size = 11.8)
+
+p_diff <- ggplot(eng_sample, aes(x = d_t_supply_15m)) +
+  geom_histogram(bins = 75, fill = "#0d9488", color = "white", linewidth = 0.15, alpha = 0.9) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = "#4b5563", linewidth = 0.55) +
+  annotate(
+    "text", x = 0, y = Inf, label = "Steady near 0; jumps in tails",
+    hjust = 0.5, vjust = 1.6, size = 3.1, color = "#4b5563", fontface = "italic"
+  ) +
+  scale_y_continuous(labels = comma, expand = expansion(mult = c(0, 0.16))) +
+  labs(
+    title    = "15-Minute Changes",
+    subtitle = "Abrupt shifts stand apart from steady states",
+    x        = "15-Min Supply Temp Change (°C)",
+    y        = NULL
+  ) +
+  theme_slide(base_size = 11.8)
+
+patchwork::wrap_plots(p_gap, p_diff, ncol = 2) +
+  patchwork::plot_annotation(
+    caption = "Two examples from the 24 derived signals computed on Season 1 baseline data.",
+    theme   = theme(plot.caption = element_text(size = 9.5, color = "#6b7280", hjust = 0))
+  )
+```
+::::
+
+:::: {.callout-side}
+**Raw Data Is Limited:** A single reading is a snapshot and lacks context on its own. Supply air at `22°C` indicates heating when the room is `18°C`, but cooling when the room is `26°C`.
+
+**We Derive 24 Signals:** Converting the 10 raw sensors into [derived measurements]{.method-tip data-tip="Feature engineering" tabindex="0"} captures how the equipment behaves over time: **gaps between linked sensors** (such as supply vs. return temperature or moisture margins), **15-minute changes**, and **duration of continuous increase/decrease**.
+
+::: {.ops-note}
+**Why It Matters:** Encoding gaps and movement enables the algorithm to better distinguish routine operating dynamics from abnormal behavior.
+:::
+::::
+:::::
+
+## Identifying Signals That Help Detection (Two Seasons)
+
+::::: {.split-fig}
+:::: {.split-chart}
+```{r}
+#| label: slide-signal-screening
+#| echo: false
+#| warning: false
+#| message: false
+#| fig-width: 8.4
+#| fig-height: 4.9
+#| dpi: 200
+
+library(isotree)
+
+get_mode_rl <- function(val_vec, low_cut, high_cut, target_mode) {
+  mode_chr <- case_when(
+    is.na(val_vec)      ~ "Missing",
+    val_vec < low_cut   ~ "Low",
+    val_vec <= high_cut ~ "Medium",
+    TRUE                ~ "High"
+  )
+  tibble(m = mode_chr, grp = consecutive_id(mode_chr)) |>
+    group_by(grp) |>
+    mutate(rl = if_else(m == target_mode, as.numeric(row_number()), 0)) |>
+    pull(rl)
+}
+
+# Uses full dataset (matches vignette counts: 194 vs 15);
+# swap hvac_features -> baseline_raw if you prefer Season 1 only
+df_comp <- hvac_features |>
+  arrange(timestamp) |>
+  mutate(
+    power_low_run_len   = get_mode_rl(power,  1.0, 4.0, "Low"),
+    power_med_run_len   = get_mode_rl(power,  1.0, 4.0, "Medium"),
+    power_high_run_len  = get_mode_rl(power,  1.0, 4.0, "High"),
+    energy_low_run_len  = get_mode_rl(energy, 2.5, 7.5, "Low"),
+    energy_med_run_len  = get_mode_rl(energy, 2.5, 7.5, "Medium"),
+    energy_high_run_len = get_mode_rl(energy, 2.5, 7.5, "High")
+  )
+
+vars_24 <- c(
+  "dw_power", "dw_energy", "d_rh_outdoor", "d_t_outdoor",
+  "d_t_return_15m", "t_ret_run_length", "t_ret_displacement",
+  "control_error", "supply_delta",
+  "d_t_supply_15m", "t_sup_run_length", "t_sup_displacement",
+  "humidity_delta", "supply_margin", "return_margin",
+  "d_humidity_delta_15m", "run_length_humidity_delta", "displacement_humidity_delta",
+  "d_supply_margin_15m", "run_length_supply_margin", "displacement_supply_margin",
+  "d_return_margin_15m", "run_length_return_margin", "displacement_return_margin"
+)
+
+vars_30 <- c(
+  vars_24,
+  "power_low_run_len", "power_med_run_len", "power_high_run_len",
+  "energy_low_run_len", "energy_med_run_len", "energy_high_run_len"
+)
+
+fit_scores <- function(df, cols) {
+  set.seed(42)
+  mat <- as.matrix(df[, cols])
+  iso <- isolation.forest(mat, ntrees = 500, sample_size = 256, seed = 42, missing_action = "fail")
+  predict(iso, mat)
+}
+
+n_total <- nrow(df_comp)
+
+scores_comp <- tibble(
+  `24 Core Signals`          = fit_scores(df_comp, vars_24),
+  `30 Signals (+6 Counters)` = fit_scores(df_comp, vars_30)
+) |>
+  pivot_longer(everything(), names_to = "Configuration", values_to = "Score") |>
+  mutate(
+    Configuration = factor(
+      Configuration,
+      levels = c("24 Core Signals", "30 Signals (+6 Counters)")
+    )
+  )
+
+tail_labels <- scores_comp |>
+  group_by(Configuration) |>
+  summarise(
+    n_60 = sum(Score >= 0.60),
+    .groups = "drop"
+  ) |>
+  mutate(
+    label = sprintf(
+      "Score >= 0.60:\n%s / %s (%.2f%%)",
+      comma(n_60), comma(n_total), 100 * n_60 / n_total
+    )
+  )
+
+pal_comp <- c(
+  "24 Core Signals"          = "#2780e3",
+  "30 Signals (+6 Counters)" = "#d97706"
+)
+
+# Left panel: full score distribution
+p_full <- ggplot(scores_comp, aes(x = Score, fill = Configuration, color = Configuration)) +
+  annotate("rect", xmin = 0.50, xmax = Inf, ymin = 0, ymax = Inf, fill = "#f3f4f6", alpha = 0.85) +
+  geom_density(alpha = 0.25, linewidth = 0.85) +
+  geom_vline(xintercept = 0.50, linetype = "dotted", color = "#6b7280", linewidth = 0.6) +
+  annotate(
+    "text", x = 0.51, y = Inf, label = "Zoomed tail →",
+    hjust = 0, vjust = 1.6, size = 3.0, color = "#4b5563", fontface = "italic"
+  ) +
+  scale_fill_manual(values = pal_comp) +
+  scale_color_manual(values = pal_comp) +
+  scale_x_continuous(limits = c(0.32, 0.70), breaks = seq(0.35, 0.65, by = 0.10)) +
+  labs(
+    title    = "Full Anomaly Score Distribution",
+    subtitle = "Most time points sit in the normal bulk",
+    x        = "Anomaly Score",
+    y        = "Density"
+  ) +
+  theme_slide(base_size = 11.2) +
+  theme(
+    legend.position = "bottom",
+    legend.text     = element_text(size = 8.8)
+  )
+
+# Right panel: zoomed upper tail (>= 0.50)
+p_tail <- ggplot(filter(scores_comp, Score >= 0.50), aes(x = Score, fill = Configuration)) +
+  geom_histogram(binwidth = 0.005, boundary = 0.50, color = "white", linewidth = 0.2, alpha = 0.88) +
+  geom_vline(xintercept = 0.60, linetype = "dashed", color = "#d73027", linewidth = 0.65) +
+  geom_text(
+    data = tail_labels,
+    aes(x = Inf, y = Inf, label = label),
+    inherit.aes = FALSE,
+    hjust = 1.05, vjust = 1.25, size = 3.1, fontface = "bold", color = "#041e49", lineheight = 1.18
+  ) +
+  facet_wrap(~ Configuration, ncol = 1, scales = "fixed") +
+  scale_fill_manual(values = pal_comp) +
+  scale_x_continuous(limits = c(0.50, 0.72), breaks = seq(0.50, 0.70, by = 0.05)) +
+  labs(
+    title    = "Upper Tail (Score >= 0.50)",
+    subtitle = "Red line marks 0.60 cutoff",
+    x        = "Anomaly Score",
+    y        = "Time Points"
+  ) +
+  theme_slide(base_size = 11.2) +
+  theme(
+    legend.position = "none",
+    panel.spacing   = unit(0.45, "lines")
+  )
+
+patchwork::wrap_plots(p_full, p_tail, ncol = 2, widths = c(1, 1.15))
+```
+::::
+
+:::: {.callout-side}
+**Example:** Because power and energy step between low, medium, and high levels, counting how long the unit stays in each mode seems like a useful addition.
+
+**Result:** Adding those six duration counters reduces time points scoring `0.60` or above from **191 to 15**—an effect confirmed even when [tested at fixed signal count]{.method-tip data-tip="Monte Carlo permutation test (24 of 30)" tabindex="0"}. Routine schedule swings in those counters dilute separation in the model.
+
+::: {.ops-note}
+**Fast Screening:** Because scoring runs in seconds, candidate signals can be [audited individually]{.method-tip data-tip="Leave-one-out ablation" tabindex="0"}—retaining those that sharpen anomalies and dropping those that blur them.
+:::
+::::
+:::::
+
+## Choosing the Alert Cutoff (Season 1)
+
+::::: {.split-fig}
+:::: {.split-chart}
+```{r}
+#| label: slide-threshold-sweep
+#| echo: false
+#| warning: false
+#| message: false
+#| fig-width: 8.2
+#| fig-height: 5.4
+#| dpi: 200
+
+library(isoRouting)
+
+# Initialize and fit Season 1 baseline engine via isoRouting (reused on Slides 8–12)
+config_engineered <- system.file(
+  "extdata", "engineered_features.yaml",
+  package  = "isoRouting",
+  mustWork = TRUE
+)
+
+engine_baseline <- new("DiagnosticEngine", config_path = config_engineered)
+engine_baseline <- ingest_time_course(engine_baseline, data = baseline_raw)
+engine_baseline <- extract_anomalies(engine_baseline)
+
+base_scores <- as.numeric(
+  stats::predict(engine_baseline@model, engine_baseline@feature_matrix)
+)
+n_at_60   <- sum(base_scores >= 0.60)
+pct_at_60 <- 100 * n_at_60 / length(base_scores)
+
+stability_curve_engineered <- evaluate_k_stability(
+  engine_baseline,
+  max_N    = 800,
+  min_N    = 20,
+  nb_steps = 61,
+  max_k    = 10
+)
+
+# Resolve column names cleanly regardless of capitalization
+pick_col <- function(df, include, exclude = NULL) {
+  nms <- names(df)
+  hit <- grep(include, nms, ignore.case = TRUE, value = TRUE)
+  if (!is.null(exclude)) hit <- hit[!grepl(exclude, hit, ignore.case = TRUE)]
+  if (length(hit) == 0) {
+    stop("No column matched '", include, "'. Available: ", paste(nms, collapse = ", "))
+  }
+  df[[hit[1]]]
+}
+
+sweep_df <- stability_curve_engineered |>
+  transmute(
+    threshold  = as.numeric(Threshold),
+    n_alerts   = as.numeric(N_Anomalies),
+    dip_stat   = as.numeric(Hartigans_D),
+    median_lid = as.numeric(Global_LID)
+  ) |>
+  arrange(threshold)
+
+at_60 <- sweep_df |>
+  slice_min(abs(threshold - 0.60), n = 1, with_ties = FALSE)
+
+compact_top <- theme(
+  axis.text.x  = element_blank(),
+  axis.title.x = element_blank(),
+  plot.margin  = margin(3, 6, 3, 6)
+)
+
+x_scale <- scale_x_continuous(breaks = seq(0.52, 0.66, by = 0.02))
+
+p_vol <- ggplot(sweep_df, aes(x = threshold, y = n_alerts)) +
+  geom_area(fill = "#2780e3", alpha = 0.14) +
+  geom_line(color = "#2780e3", linewidth = 0.8) +
+  geom_point(color = "#2780e3", size = 1.5) +
+  geom_vline(xintercept = 0.60, linetype = "dashed", color = "#d73027", linewidth = 0.6) +
+  geom_point(data = at_60, color = "#d73027", size = 2.8) +
+  annotate(
+    "text",
+    x = 0.604, y = max(sweep_df$n_alerts, na.rm = TRUE) * 0.56,
+    label = sprintf("0.60 cutoff: %s events (%.2f%%)", comma(n_at_60), pct_at_60),
+    hjust = 0, vjust = 0.5, size = 3.0, fontface = "bold", color = "#041e49"
+  ) +
+  x_scale +
+  scale_y_continuous(labels = comma, n.breaks = 3, expand = expansion(mult = c(0.04, 0.14))) +
+  labs(title = "Season 1 Alert Volume (N)", y = "Time Points") +
+  theme_slide(base_size = 10.5) +
+  compact_top
+
+p_dip <- ggplot(sweep_df, aes(x = threshold, y = dip_stat)) +
+  geom_line(color = "#0d9488", linewidth = 0.8) +
+  geom_point(color = "#0d9488", size = 1.5) +
+  geom_vline(xintercept = 0.60, linetype = "dashed", color = "#d73027", linewidth = 0.6) +
+  geom_point(data = at_60, color = "#d73027", size = 2.8) +
+  x_scale +
+  scale_y_continuous(n.breaks = 3, expand = expansion(mult = c(0.10, 0.16))) +
+  labs(title = "Group Separation (D)", y = "Dip (D)") +
+  theme_slide(base_size = 10.5) +
+  compact_top
+
+p_lid <- ggplot(sweep_df, aes(x = threshold, y = median_lid)) +
+  geom_line(color = "#a855f7", linewidth = 0.8) +
+  geom_point(color = "#a855f7", size = 1.5) +
+  geom_vline(xintercept = 0.60, linetype = "dashed", color = "#d73027", linewidth = 0.6) +
+  geom_point(data = at_60, color = "#d73027", size = 2.8) +
+  x_scale +
+  scale_y_continuous(n.breaks = 3, expand = expansion(mult = c(0.10, 0.16))) +
+  labs(
+    title = "Sensor Dependency Breaks (LID)",
+    x     = "Anomaly Score Cutoff",
+    y     = "LID"
+  ) +
+  theme_slide(base_size = 10.5) +
+  theme(plot.margin = margin(3, 6, 3, 6))
+
+patchwork::wrap_plots(p_vol, p_dip, p_lid, ncol = 1, heights = c(1, 0.95, 1.05))
+```
+::::
+
+:::: {.callout-side}
+**The Trade-Off:** Setting the cutoff too low pulls routine operating variation into the alert pool. Setting it too high leaves too few events to identify recurring patterns.
+
+**Testing Cutoffs:** Sweeping candidate cutoffs on Season 1 tracks alert volume alongside whether flagged events [split into distinct groups]{.method-tip data-tip="Hartigan's Dip Test" tabindex="0"} while showing [broken sensor relationships]{.method-tip data-tip="Local Intrinsic Dimensionality" tabindex="0"}.
+
+::: {.ops-note}
+**Selecting `0.60`:** Between `0.59` and `0.61`, group separation peaks and dependency breaks stay elevated before declining. Fixing the cutoff at `0.60` yields a clean tail (`r comma(n_at_60)` events) ready to categorize next.
+:::
+::::
+:::::
+
+## Grouping Anomalies into Fault Categories (Season 1)
+
+::::: {.split-fig}
+:::: {.split-chart}
+```{r}
+#| label: slide-s1-clusters-mds
+#| echo: false
+#| warning: false
+#| message: false
+#| fig-width: 8.2
+#| fig-height: 5.0
+#| dpi: 200
+
+library(cluster)
+
+# Pairwise leaf-node Hamming distance for Season 1 anomalies (>= 0.60)
+idx_60  <- which(base_scores >= 0.60)
+leaf_60 <- stats::predict(
+  engine_baseline@model,
+  engine_baseline@feature_matrix[idx_60, , drop = FALSE],
+  type = "tree_num"
+)
+
+n_60     <- nrow(leaf_60)
+h_mat_60 <- matrix(0, n_60, n_60)
+for (i in seq_len(n_60 - 1)) {
+  j <- (i + 1):n_60
+  vals <- rowMeans(sweep(leaf_60[j, , drop = FALSE], 2, leaf_60[i, ], "!="))
+  h_mat_60[i, j] <- vals
+  h_mat_60[j, i] <- vals
+}
+
+d_60      <- stats::as.dist(h_mat_60)
+diana_fit <- cluster::diana(d_60, diss = TRUE)
+cl_60     <- stats::cutree(diana_fit, k = 4)
+mds_xy    <- stats::cmdscale(d_60, k = 2)
+
+mds_df <- tibble(
+  x       = mds_xy[, 1],
+  y       = mds_xy[, 2],
+  cluster = factor(paste("Category", cl_60), levels = paste("Category", 1:4))
+)
+
+hull_df <- mds_df |>
+  group_by(cluster) |>
+  filter(n() >= 3) |>
+  slice(chull(x, y)) |>
+  ungroup()
+
+cent_df <- mds_df |>
+  group_by(cluster) |>
+  summarise(
+    x     = mean(x),
+    y     = mean(y),
+    n     = n(),
+    label = sprintf("%s\n(n = %d)", first(cluster), n),
+    .groups = "drop"
+  )
+
+pal_cat <- c(
+  "Category 1" = "#2780e3",
+  "Category 2" = "#0d9488",
+  "Category 3" = "#d97706",
+  "Category 4" = "#d73027"
+)
+
+ggplot(mds_df, aes(x = x, y = y, color = cluster, fill = cluster)) +
+  geom_polygon(data = hull_df, alpha = 0.14, linewidth = 0.65) +
+  geom_point(size = 2.3, alpha = 0.85) +
+  geom_label(
+    data = cent_df,
+    aes(label = label),
+    fill = "white", alpha = 0.90,
+    size = 3.2, fontface = "bold", lineheight = 1.1,
+    label.padding = unit(0.22, "lines"),
+    show.legend = FALSE
+  ) +
+  scale_color_manual(values = pal_cat) +
+  scale_fill_manual(values = pal_cat) +
+  scale_x_continuous(expand = expansion(mult = 0.14)) +
+  scale_y_continuous(expand = expansion(mult = 0.14)) +
+  labs(
+    title    = "2D Map of Season 1 Anomalies (Score >= 0.60)",
+    subtitle = "Closer points behave similarly across the 24 signals; shaded regions mark the 4 groups.",
+    x        = "Similarity Axis 1",
+    y        = "Similarity Axis 2"
+  ) +
+  theme_slide(base_size = 11.8) +
+  theme(legend.position = "none")
+```
+::::
+
+:::: {.callout-side}
+**From Alerts to Categories:** An anomaly score flags that a reading is unusual, not what type of issue it is. Sorting alerts into groups turns raw flags into recognizable fault types.
+
+**Measuring Similarity:** Flagged events are compared by how often they [land in the same groups]{.method-tip data-tip="Leaf-node Hamming distance" tabindex="0"}, then [split into categories]{.method-tip data-tip="DIANA divisive clustering" tabindex="0"}. The map [summarizes those distances]{.method-tip data-tip="Multidimensional scaling (MDS)" tabindex="0"} in two dimensions so nearby points share similar sensor patterns.
+
+::: {.ops-note}
+**Four Season 1 Categories:** The `r comma(n_60)` flagged time points separate into **4 groups**—forming a reference catalog before we inspect what each group represents physically.
+:::
+::::
+:::::
+
+## Grouping Anomalies into Fault Categories (Season 1)
+
+::::: {.split-fig}
+:::: {.split-chart}
+```{r}
+#| label: slide-s1-clusters
+#| echo: false
+#| warning: false
+#| message: false
+#| fig-width: 8.2
+#| fig-height: 5.0
+#| dpi: 200
+
+library(cluster)
+
+# Pairwise leaf-node Hamming distance for Season 1 anomalies (>= 0.60)
+idx_60  <- which(base_scores >= 0.60)
+leaf_60 <- stats::predict(
+  engine_baseline@model,
+  engine_baseline@feature_matrix[idx_60, , drop = FALSE],
+  type = "tree_num"
+)
+
+n_60     <- nrow(leaf_60)
+h_mat_60 <- matrix(0, n_60, n_60)
+for (i in seq_len(n_60 - 1)) {
+  j <- (i + 1):n_60
+  vals <- rowMeans(sweep(leaf_60[j, , drop = FALSE], 2, leaf_60[i, ], "!="))
+  h_mat_60[i, j] <- vals
+  h_mat_60[j, i] <- vals
+}
+
+d_60      <- stats::as.dist(h_mat_60)
+diana_fit <- cluster::diana(d_60, diss = TRUE)
+hc        <- stats::as.hclust(diana_fit)
+cl_60     <- stats::cutree(hc, k = 4)
+
+# Build rectangular dendrogram segments from hclust
+leaf_pos <- integer(n_60)
+leaf_pos[hc$order] <- seq_len(n_60)
+
+max_h  <- max(hc$height)
+h_sort <- sort(hc$height, decreasing = TRUE)
+h_cut  <- mean(h_sort[3:4])
+
+node_x  <- numeric(2 * n_60 - 1)
+node_y  <- numeric(2 * n_60 - 1)
+node_cl <- integer(2 * n_60 - 1)
+
+node_x[seq_len(n_60)]  <- leaf_pos
+node_y[seq_len(n_60)]  <- 0
+node_cl[seq_len(n_60)] <- cl_60
+
+idx_map  <- function(v) ifelse(v < 0, -v, n_60 + v)
+seg_list <- vector("list", 3 * (n_60 - 1))
+s_k <- 0L
+
+add_seg <- function(x, y, xend, yend, grp) {
+  tibble(x = x, y = y, xend = xend, yend = yend, grp = grp)
+}
+
+for (m in seq_len(n_60 - 1)) {
+  id <- n_60 + m
+  c1 <- idx_map(hc$merge[m, 1])
+  c2 <- idx_map(hc$merge[m, 2])
+
+  node_x[id]  <- (node_x[c1] + node_x[c2]) / 2
+  node_y[id]  <- hc$height[m]
+  node_cl[id] <- if (node_cl[c1] == node_cl[c2]) node_cl[c1] else 0L
+
+  # Horizontal crossbar
+  s_k <- s_k + 1L
+  seg_list[[s_k]] <- add_seg(node_x[c1], node_y[id], node_x[c2], node_y[id], node_cl[id])
+
+  # Vertical branches (split cleanly at the dashed cut height)
+  for (child in c(c1, c2)) {
+    s_k <- s_k + 1L
+    if (node_cl[id] == 0L && node_cl[child] > 0L && node_y[id] > h_cut && node_y[child] < h_cut) {
+      seg_list[[s_k]] <- bind_rows(
+        add_seg(node_x[child], node_y[id], node_x[child], h_cut,          0L),
+        add_seg(node_x[child], h_cut,      node_x[child], node_y[child], node_cl[child])
+      )
+    } else {
+      seg_list[[s_k]] <- add_seg(node_x[child], node_y[id], node_x[child], node_y[child], node_cl[child])
+    }
+  }
+}
+
+cat_counts <- tabulate(cl_60, nbins = 4)
+cat_labels <- sprintf("Category %d (n = %d)", 1:4, cat_counts)
+grp_levels <- c("Trunk", cat_labels)
+to_grp <- function(g) factor(grp_levels[g + 1L], levels = grp_levels)
+
+segs_df <- bind_rows(seg_list) |> mutate(grp = to_grp(grp))
+
+leaves_df <- tibble(
+  x   = leaf_pos,
+  y   = 0,
+  grp = to_grp(cl_60)
+)
+
+pal_tree <- setNames(
+  c("#9ca3af", "#2780e3", "#0d9488", "#d97706", "#7c3aed"),
+  grp_levels
+)
+
+ggplot() +
+  geom_segment(
+    data = segs_df,
+    aes(x = x, y = y, xend = xend, yend = yend, color = grp),
+    linewidth = 0.55
+  ) +
+  geom_point(
+    data = leaves_df,
+    aes(x = x, y = y, color = grp),
+    size = 1.25
+  ) +
+  geom_hline(
+    yintercept = h_cut,
+    linetype = "dashed", color = "#374151", linewidth = 0.6
+  ) +
+  annotate(
+    "text",
+    x = n_60 * 0.52, y = h_cut + max_h * 0.035,
+    label = "4-category cut",
+    size = 3.1, fontface = "italic", color = "#374151"
+  ) +
+  scale_color_manual(
+    values = pal_tree,
+    breaks = cat_labels,
+    name   = NULL
+  ) +
+  scale_x_continuous(expand = expansion(mult = 0.02)) +
+  scale_y_continuous(expand = expansion(mult = c(0.03, 0.06))) +
+  labs(
+    title    = "Clustering Tree of Season 1 Anomalies (Score >= 0.60)",
+    subtitle = "Each bottom dot is one flagged time point; lower merges indicate closer similarity.",
+    x        = "Flagged Time Points (Grouped by Similarity)",
+    y        = "Dissimilarity"
+  ) +
+  guides(color = guide_legend(nrow = 1, override.aes = list(linewidth = 1.6, size = 2.4))) +
+  theme_slide(base_size = 11.5) +
+  theme(
+    legend.position    = "top",
+    legend.text        = element_text(size = 9.8, face = "bold"),
+    axis.text.x        = element_blank(),
+    axis.ticks.x       = element_blank(),
+    panel.grid.major.x = element_blank(),
+    panel.grid.minor.x = element_blank()
+  )
+```
+::::
+:::: {.callout-side}
+**From Alerts to Categories:** A high anomaly score flags an unusual reading, but not what type of issue it is. Clustering alerts into groups yields recognizable fault types.
+
+**Building the Tree:** Flagged events are compared by how often they [stay together during anomaly scoring]{.method-tip data-tip="Leaf-node Hamming distance" tabindex="0"}. [Hierarchical clustering]{.method-tip data-tip="DIANA divisive clustering" tabindex="0"} then divides them into distinct branches—events joining lower on the tree share closer sensor behavior.
+
+::: {.ops-note}
+**Four Categories in Season 1:** Cutting the tree at the dashed line [optimally separates]{.method-tip data-tip="Global Silhouette Score" tabindex="0"} the `r comma(n_60)` flagged time points into **4 groups**—forming a reference catalog which we can next inspect to diagnose faults.
+:::
+::::
+:::::
+
+## Diagnosing the Four Categories (Season 1)
+
+::::: {.split-fig}
+:::: {.split-chart}
+```{r}
+#| label: slide-s1-archetypes
+#| echo: false
+#| warning: false
+#| message: false
+#| fig-width: 8.2
+#| fig-height: 5.1
+#| dpi: 200
+
+library(stringr)
+
+# Extract the 4 Season 1 archetypes at T = 0.60 (reused for Season 2 routing)
+engine_baseline <- extract_medoids(engine_baseline, threshold = 0.60)
+raw_medoids     <- get_medoids(engine_baseline)
+
+k_clusters     <- length(engine_baseline@medoids)
+cluster_counts <- table(stats::cutree(engine_baseline@hierarchical_tree, k = k_clusters))
+
+plot_vars <- c("t_supply", "t_return", "rh_supply", "power")
+var_labels <- c(
+  t_supply  = "Supply\nTemp (°C)",
+  t_return  = "Return\nTemp (°C)",
+  rh_supply = "Supply\nHumidity (%)",
+  power     = "Power"
+)
+
+# Anchor y-axes to global 1st–99th percentiles so flat lines stay visually flat
+global_bounds <- engine_baseline@raw_time_course |>
+  select(all_of(plot_vars)) |>
+  pivot_longer(cols = everything(), names_to = "Variable", values_to = "Value") |>
+  group_by(Variable) |>
+  summarise(
+    Min = quantile(Value, 0.01, na.rm = TRUE),
+    Max = quantile(Value, 0.99, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  mutate(
+    Variable_Clean = factor(Variable, levels = plot_vars, labels = unname(var_labels[plot_vars]))
+  )
+
+blank_data <- bind_rows(
+  global_bounds |> select(Variable_Clean, Value = Min),
+  global_bounds |> select(Variable_Clean, Value = Max)
+)
+
+plot_data <- raw_medoids |>
+  mutate(
+    Relative_Time = as.numeric(difftime(timestamp, medoid_timestamp, units = "hours")),
+    cluster_id    = as.numeric(str_extract(cluster, "\\d+")),
+    n_members     = as.integer(cluster_counts[as.character(cluster_id)]),
+    Archetype     = sprintf("Archetype %d\n(n = %d)", cluster_id, n_members),
+    Proximity     = 1 - (abs(Relative_Time) / max(abs(Relative_Time), na.rm = TRUE))
+  ) |>
+  mutate(
+    Archetype = factor(Archetype, levels = unique(Archetype[order(cluster_id)]))
+  ) |>
+  pivot_longer(
+    cols      = all_of(plot_vars),
+    names_to  = "Variable",
+    values_to = "Value"
+  ) |>
+  mutate(
+    Variable_Clean = factor(Variable, levels = plot_vars, labels = unname(var_labels[plot_vars]))
+  )
+
+arch_levels <- levels(plot_data$Archetype)
+pal_arch    <- setNames(c("#2780e3", "#0d9488", "#d97706", "#7c3aed"), arch_levels)
+
+ggplot(plot_data, aes(x = Relative_Time, y = Value, color = Archetype)) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = "#4b5563", linewidth = 0.45) +
+  geom_line(aes(alpha = Proximity, linewidth = Proximity)) +
+  geom_point(
+    data = function(x) filter(x, Relative_Time == 0),
+    aes(fill = Archetype),
+    shape = 21, color = "#111827", size = 2.8, stroke = 0.7
+  ) +
+  geom_blank(data = blank_data, aes(x = 0, y = Value), inherit.aes = FALSE) +
+  facet_grid(Variable_Clean ~ Archetype, scales = "free_y", switch = "y") +
+  scale_color_manual(values = pal_arch) +
+  scale_fill_manual(values = pal_arch) +
+  scale_alpha_continuous(range = c(0.25, 1.0), guide = "none") +
+  scale_linewidth_continuous(range = c(0.45, 1.65), guide = "none") +
+  scale_x_continuous(breaks = c(-2, -1, 0, 1, 2)) +
+  scale_y_continuous(n.breaks = 3) +
+  labs(
+    title    = "Raw Sensor Trajectories of the Four Archetypes (±2 Hours)",
+    subtitle = "4 key sensors shown out of 10; outdoor conditions and setpoint remain steady.",
+    x        = "Hours Relative to Flagged Anomaly (t = 0)",
+    y        = NULL
+  ) +
+  theme_slide(base_size = 10.8) +
+  theme(
+    legend.position   = "none",
+    strip.placement   = "outside",
+    strip.background  = element_rect(fill = "#f3f4f6", color = "#d1d5db", linewidth = 0.4),
+    strip.text.x      = element_text(face = "bold", size = 9.8, color = "#041e49"),
+    strip.text.y.left = element_text(face = "bold", size = 9.0, angle = 0, hjust = 1, color = "#041e49"),
+    panel.border      = element_rect(color = "#d1d5db", fill = NA, linewidth = 0.6),
+    panel.spacing     = unit(0.25, "lines")
+  )
+```
+::::
+
+:::: {.callout-side}
+**Representative Events:** Rather than reviewing all `r comma(n_60)` alerts, each category is summarized by its [most central example]{.method-tip data-tip="Cluster medoid (archetype)" tabindex="0"} over a ±2-hour raw sensor window.
+
+**Archetype 1:** Supply cools and humidity spikes; steady power.\
+**Archetype 2:** Startup—power rises, air warms, humidity drops.\
+**Archetype 3:** Supply temp surge under steady high power.\
+**Archetype 4:** Shutdown—power drops to zero, air cools.
+
+::: {.ops-note}
+**Catalog Ready:** Reviewing these four plots once turns anonymous clusters into named operating events—ready to classify incoming Season 2 telemetry automatically.
+:::
+::::
+:::::
+
+## Tracking Archetypes Below the Cutoff (Season 1)
+
+::::: {.split-fig}
+:::: {.split-chart}
+```{r}
+#| label: slide-s1-subthreshold
+#| echo: false
+#| warning: false
+#| message: false
+#| fig-width: 8.2
+#| fig-height: 4.9
+#| dpi: 200
+
+# Lock Season 1 cluster boundaries (radii) and route the full Season 1 timeline
+engine_baseline <- commit_ledger(engine_baseline)
+routed_timeline <- route_time_course(engine_baseline)
+
+arch_names <- c(
+  "1" = "Archetype 1: Supply Dip",
+  "2" = "Archetype 2: Startup",
+  "3" = "Archetype 3: Thermal Surge",
+  "4" = "Archetype 4: Shutdown"
+)
+
+routed_archetypes <- routed_timeline |>
+  filter(archetype_bucket != "Background") |>
+  mutate(
+    cluster_id = as.character(str_extract(archetype_bucket, "\\d+")),
+    Archetype  = factor(arch_names[cluster_id], levels = unname(arch_names))
+  )
+
+pal_routed <- setNames(
+  c("#2780e3", "#0d9488", "#d97706", "#7c3aed"),
+  unname(arch_names)
+)
+
+ggplot(routed_archetypes, aes(x = timestamp, y = anomaly_score, color = Archetype)) +
+  geom_hline(yintercept = 0.60, linetype = "dashed", color = "#d73027", linewidth = 0.6) +
+  geom_point(alpha = 0.78, size = 1.9) +
+  geom_smooth(
+    method    = "gam",
+    formula   = y ~ s(x, bs = "cs"),
+    color     = "#111827",
+    fill      = "#9ca3af",
+    alpha     = 0.25,
+    linewidth = 0.9
+  ) +
+  facet_wrap(~ Archetype, ncol = 2, drop = FALSE) +
+  scale_color_manual(values = pal_routed, guide = "none") +
+  scale_y_continuous(breaks = c(0.50, 0.55, 0.60, 0.65)) +
+  labs(
+    title    = "Season 1 Archetype Scores Above and Below the Cutoff",
+    subtitle = "All readings inside each archetype's similarity boundary; dashed red line marks 0.60.",
+    x        = "Season 1 Timeline",
+    y        = "Anomaly Score"
+  ) +
+  theme_slide(base_size = 10.8) +
+  theme(
+    strip.background = element_rect(fill = "#f3f4f6", color = "#d1d5db", linewidth = 0.4),
+    strip.text       = element_text(face = "bold", size = 9.8, color = "#041e49"),
+    panel.border     = element_rect(color = "#d1d5db", fill = NA, linewidth = 0.6),
+    panel.spacing    = unit(0.45, "lines")
+  )
+```
+::::
+
+:::: {.callout-side}
+**Extending Below `0.60`:** Locking the baseline sets a [similarity boundary]{.method-tip data-tip="Maximum baseline leaf-Hamming distance (cluster radius)" tabindex="0"} around each archetype. Re-scanning Season 1 captures milder occurrences below `0.60`.
+
+**Seasonal Behavior:**\
+**Archetype 1:** Autumn only (moisture shifts).\
+**Archetype 2:** Mid-winter peak, easing in spring.\
+**Archetype 3:** Mostly below `0.60`, drifting down.\
+**Archetype 4:** Single isolated shutdown.
+
+::: {.ops-note}
+**Wear vs. Routine Load:** Fitting [trend curves]{.method-tip data-tip="Generalized Additive Model (GAM) smoother" tabindex="0"} can separate seasonal load from progressive wear—steadily rising scores or accelerating frequency (not seen here).
+:::
+::::
+:::::
+
+## Routing Incoming Telemetry Without Retraining (Season 2)
+
+::::: {.split-fig}
+:::: {.split-chart}
+```{r}
+#| label: slide-s2-routing
+#| echo: false
+#| warning: false
+#| message: false
+#| fig-width: 8.2
+#| fig-height: 4.9
+#| dpi: 200
+
+# Select Season 2 telemetry cleanly regardless of earlier object naming
+stream_data <- if (exists("stream_raw")) {
+  stream_raw
+} else {
+  hvac_features |>
+    filter(timestamp > max(baseline_raw$timestamp, na.rm = TRUE))
+}
+
+# Route unseen Season 2 data using the locked Season 1 engine (reused on Slide 13)
+stream_routed <- predict_stream(engine_baseline, new_data = stream_data)
+if (!"timestamp" %in% names(stream_routed)) {
+  stream_routed$timestamp <- stream_data$timestamp
+}
+
+n_stream_total <- nrow(stream_routed)
+n_bg           <- sum(stream_routed$predicted_state == "Background")
+n_novel        <- sum(stream_routed$predicted_state == "Novel Anomaly")
+n_known        <- n_stream_total - n_bg - n_novel
+pct_bg         <- 100 * n_bg / n_stream_total
+
+state_map <- c(
+  "Cluster 2"     = "Archetype 2: Startup",
+  "Cluster 3"     = "Archetype 3: Thermal Surge",
+  "Novel Anomaly" = "Novel Anomaly (Unseen)",
+  "Cluster 1"     = "Archetype 1: Supply Dip",
+  "Cluster 4"     = "Archetype 4: Shutdown"
+)
+
+state_levels <- unname(state_map)
+
+pal_stream <- c(
+  "Archetype 1: Supply Dip"    = "#2780e3",
+  "Archetype 2: Startup"       = "#0d9488",
+  "Archetype 3: Thermal Surge" = "#d97706",
+  "Archetype 4: Shutdown"      = "#7c3aed",
+  "Novel Anomaly (Unseen)"     = "#d73027"
+)
+
+counts_df <- tibble(
+  raw_state = names(state_map),
+  state     = factor(unname(state_map), levels = rev(state_levels))
+) |>
+  left_join(
+    stream_routed |> count(predicted_state, name = "n"),
+    by = c("raw_state" = "predicted_state")
+  ) |>
+  mutate(n = coalesce(n, 0L))
+
+routed_pts <- stream_routed |>
+  filter(predicted_state != "Background") |>
+  mutate(
+    state    = factor(unname(state_map[predicted_state]), levels = state_levels),
+    is_novel = predicted_state == "Novel Anomaly"
+  ) |>
+  arrange(is_novel, timestamp)
+
+# Top panel: horizontal count summary (acts as color key for timeline below)
+p_bar <- ggplot(counts_df, aes(x = n, y = state, fill = state)) +
+  geom_col(width = 0.68, alpha = 0.90) +
+  geom_text(
+    aes(label = comma(n)),
+    hjust = -0.22, size = 3.2, fontface = "bold", color = "#041e49"
+  ) +
+  scale_fill_manual(values = pal_stream, guide = "none") +
+  scale_x_continuous(expand = expansion(mult = c(0.01, 0.16))) +
+  labs(
+    title    = sprintf(
+      "Season 2 Triage (%s Normal / Background Readings = %.1f%%)",
+      comma(n_bg), pct_bg
+    ),
+    subtitle = "Non-background alerts routed to Season 1 archetypes or quarantined as novel.",
+    x        = NULL,
+    y        = NULL
+  ) +
+  theme_slide(base_size = 10.6) +
+  theme(
+    axis.text.y        = element_text(face = "bold", size = 9.4, color = "#041e49"),
+    axis.text.x        = element_blank(),
+    axis.ticks.x       = element_blank(),
+    panel.grid.major.y = element_blank(),
+    panel.grid.major.x = element_blank(),
+    plot.margin        = margin(3, 8, 2, 6)
+  )
+
+# Bottom panel: timeline of routed known archetypes vs. novel anomalies
+p_time <- ggplot(routed_pts, aes(x = timestamp, y = anomaly_score)) +
+  geom_hline(yintercept = 0.60, linetype = "dashed", color = "#d73027", linewidth = 0.55) +
+  geom_point(
+    data = filter(routed_pts, !is_novel),
+    aes(color = state),
+    size = 1.9, alpha = 0.78
+  ) +
+  geom_point(
+    data = filter(routed_pts, is_novel),
+    aes(fill = state),
+    shape = 23, color = "#111827", size = 2.9, stroke = 0.7
+  ) +
+  scale_color_manual(values = pal_stream, guide = "none") +
+  scale_fill_manual(values = pal_stream, guide = "none") +
+  scale_y_continuous(breaks = c(0.50, 0.55, 0.60, 0.65, 0.70)) +
+  labs(
+    title    = "Season 2 Alert Timeline",
+    subtitle = "Red diamonds mark the 17 novel events (score >= 0.60 and outside all baseline boundaries).",
+    x        = "Season 2 Timeline",
+    y        = "Anomaly Score"
+  ) +
+  theme_slide(base_size = 10.6) +
+  theme(plot.margin = margin(4, 8, 3, 6))
+
+patchwork::wrap_plots(p_bar, p_time, ncol = 1, heights = c(0.95, 1.35))
+```
+::::
+
+:::: {.callout-side}
+**Zero Retraining:** All `r comma(n_stream_total)` Season 2 readings pass through the locked Season 1 model and are compared against each archetype's [similarity boundary]{.method-tip data-tip="predict_stream() via leaf-node Hamming distance" tabindex="0"}.
+
+**Three-Way Triage:**\
+**Background (`r sprintf("%.1f%%", pct_bg)`):** Normal operation below `0.60`.\
+**Known Archetypes (`r comma(n_known)`):** Matched to Season 1 patterns, including milder occurrences below `0.60`.\
+**Novel Anomalies (`r comma(n_novel)`):** High-scoring events (`>= 0.60`) outside every Season 1 boundary.
+
+::: {.ops-note}
+**Protecting the Catalog:** Rather than forcing unseen faults into an old label, the router quarantines all `r comma(n_novel)` novel events for dedicated inspection next.
+:::
+::::
+:::::
+
+## Diagnosing the Four Novel Modes (Season 2)
+
+::::: {.split-fig}
+:::: {.split-chart}
+```{r}
+#| label: slide-s2-novel
+#| echo: false
+#| warning: false
+#| message: false
+#| fig-width: 8.2
+#| fig-height: 4.9
+#| dpi: 200
+
+# Branch a dedicated engine onto the 17 novel Season 2 anomalies
+engine_novel <- isolate_novel_anomalies(
+  engine_baseline,
+  stream_routed,
+  min_k = 2,
+  max_k = 6
+)
+
+novel_ledger  <- get_ledger(engine_novel)
+novel_medoids <- get_medoids(engine_novel)
+
+# Compute count and date span per novel sub-cluster for strip headers
+novel_meta <- novel_ledger |>
+  mutate(cluster_id = as.numeric(str_extract(anomaly_cluster, "\\d+"))) |>
+  group_by(cluster_id) |>
+  summarise(
+    n_members = n(),
+    first_dt  = min(as.Date(timestamp)),
+    last_dt   = max(as.Date(timestamp)),
+    .groups   = "drop"
+  ) |>
+  mutate(
+    span = if_else(
+      format(first_dt, "%b") == format(last_dt, "%b"),
+      sprintf("%s %d–%d", format(first_dt, "%b"), as.integer(format(first_dt, "%d")), as.integer(format(last_dt, "%d"))),
+      sprintf("%s %d–%s %d", format(first_dt, "%b"), as.integer(format(first_dt, "%d")), format(last_dt, "%b"), as.integer(format(last_dt, "%d")))
+    ),
+    Archetype = sprintf("Novel %d (n = %d)\n%s", cluster_id, n_members, span)
+  ) |>
+  arrange(cluster_id)
+
+novel_vars <- c("t_supply", "t_return", "t_saturation", "power")
+novel_var_labels <- c(
+  t_supply     = "Supply\nTemp (°C)",
+  t_return     = "Return\nTemp (°C)",
+  t_saturation = "Saturation\nTemp (°C)",
+  power        = "Power"
+)
+
+# Anchor y-axes to global 1st–99th percentiles
+novel_bounds <- engine_novel@raw_time_course |>
+  select(all_of(novel_vars)) |>
+  pivot_longer(cols = everything(), names_to = "Variable", values_to = "Value") |>
+  group_by(Variable) |>
+  summarise(
+    Min = quantile(Value, 0.01, na.rm = TRUE),
+    Max = quantile(Value, 0.99, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  mutate(
+    Variable_Clean = factor(Variable, levels = novel_vars, labels = unname(novel_var_labels[novel_vars]))
+  )
+
+novel_blank <- bind_rows(
+  novel_bounds |> select(Variable_Clean, Value = Min),
+  novel_bounds |> select(Variable_Clean, Value = Max)
+)
+
+novel_plot_df <- novel_medoids |>
+  mutate(
+    Relative_Time = as.numeric(difftime(timestamp, medoid_timestamp, units = "hours")),
+    cluster_id    = as.numeric(str_extract(cluster, "\\d+")),
+    Proximity     = 1 - (abs(Relative_Time) / max(abs(Relative_Time), na.rm = TRUE))
+  ) |>
+  left_join(novel_meta |> select(cluster_id, Archetype), by = "cluster_id") |>
+  mutate(Archetype = factor(Archetype, levels = novel_meta$Archetype)) |>
+  pivot_longer(
+    cols      = all_of(novel_vars),
+    names_to  = "Variable",
+    values_to = "Value"
+  ) |>
+  mutate(
+    Variable_Clean = factor(Variable, levels = novel_vars, labels = unname(novel_var_labels[novel_vars]))
+  )
+
+# Distinct novelty palette (separate from Season 1 Archetypes 1–4)
+pal_novel <- setNames(
+  c("#b91c1c", "#c2410c", "#9d174d", "#475569"),
+  novel_meta$Archetype
+)
+
+ggplot(novel_plot_df, aes(x = Relative_Time, y = Value, color = Archetype)) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = "#4b5563", linewidth = 0.45) +
+  geom_line(aes(alpha = Proximity, linewidth = Proximity)) +
+  geom_point(
+    data = function(x) filter(x, Relative_Time == 0),
+    aes(fill = Archetype),
+    shape = 21, color = "#111827", size = 2.8, stroke = 0.7
+  ) +
+  geom_blank(data = novel_blank, aes(x = 0, y = Value), inherit.aes = FALSE) +
+  facet_grid(Variable_Clean ~ Archetype, scales = "free_y", switch = "y") +
+  scale_color_manual(values = pal_novel) +
+  scale_fill_manual(values = pal_novel) +
+  scale_alpha_continuous(range = c(0.25, 1.0), guide = "none") +
+  scale_linewidth_continuous(range = c(0.45, 1.65), guide = "none") +
+  scale_x_continuous(breaks = c(-2, -1, 0, 1, 2)) +
+  scale_y_continuous(n.breaks = 3) +
+  labs(
+    title    = "Raw Sensor Trajectories of the Four Novel Modes (±2 Hours)",
+    subtitle = "4 key sensors shown out of 10; dates mark when each unseen mode appeared in Season 2.",
+    x        = "Hours Relative to Flagged Anomaly (t = 0)",
+    y        = NULL
+  ) +
+  theme_slide(base_size = 10.6) +
+  theme(
+    legend.position   = "none",
+    strip.placement   = "outside",
+    strip.background  = element_rect(fill = "#fef2f2", color = "#fecaca", linewidth = 0.4),
+    strip.text.x      = element_text(face = "bold", size = 9.3, color = "#7f1d1d"),
+    strip.text.y.left = element_text(face = "bold", size = 8.9, angle = 0, hjust = 1, color = "#041e49"),
+    panel.border      = element_rect(color = "#d1d5db", fill = NA, linewidth = 0.6),
+    panel.spacing     = unit(0.25, "lines")
+  )
+```
+::::
+
+:::: {.callout-side}
+**Clustering the Unknowns:** Rather than retraining on all data, the `r comma(n_novel)` novel events are [clustered separately]{.method-tip data-tip="isolate_novel_anomalies() via DIANA (Global Silhouette)" tabindex="0"} into **4 new distinct modes**.
+
+**Novel 1:** 1-hr power pulse; supply cools as return warms *(damper flush)*.\
+**Novel 2:** Sustained supply surge at zero power *(possible stuck valve)*.\
+**Novel 3:** Power step-up with sharp coil cooling *(cooling / defrost)*.\
+**Novel 4:** Power step-up after rising return humidity *(dehumidification)*.
+
+::: {.ops-note}
+**Closing the Loop:** Each novel mode can now be escalated for inspection and/or promoted into the fault catalog for automated routing going forward.
+:::
+::::
+:::::

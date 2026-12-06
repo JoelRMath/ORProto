@@ -82,5 +82,124 @@
     "title": "Detecting and Categorizing Equipment Faults",
     "section": "Reading Multiple Equipment Sensors Together",
     "text": "Reading Multiple Equipment Sensors Together\n\n\n\n\n\n\n\n\n\n\n\n\n\nA Common Starting Point: Equipment monitoring typically begins with high and low limits on individual gauges—a safeguard for threshold breaches.\nUsing Sensors Together: When a machine has multiple sensors installed, reading their combined values adds context. Because energy, temperature, and humidity interact as one linked system, comparing them together reveals operating patterns that no single gauge shows on its own.\n\nThe Opportunity: Combining multiple sensors is not a trivial task, yet it is feasible to detect unusual combinations automatically and group them into fault categories."
+  },
+  {
+    "objectID": "slides/isoRouting_slides.html#finding-unusual-combinations-across-sensors",
+    "href": "slides/isoRouting_slides.html#finding-unusual-combinations-across-sensors",
+    "title": "Detecting and Categorizing Equipment Faults",
+    "section": "Finding Unusual Combinations Across Sensors",
+    "text": "Finding Unusual Combinations Across Sensors\n\n\n\n\n\n\n\n\n\n\n\n\n\nWhy It Is Difficult: Dense areas mark normal operation, while lone points signal anomalies. Because normal operation forms complex geometric structures across 10 sensors at once (45 sensor pairs), setting hand-crafted rules is not practical.\nHow It Is Solved: Instead of mapping every normal shape, an algorithm repeatedly splits the data with simple sensor cutoffs. Dense normal areas take many splits to single out a point; lone anomaly points stand apart in just a few steps, earning a high anomaly score.\n\nCategorizing Faults: Tracking how often two anomalies land in the same groups measures how similar they are—allowing automatic categorization."
+  },
+  {
+    "objectID": "slides/isoRouting_slides.html#two-heating-seasons-of-hvac-sensor-data",
+    "href": "slides/isoRouting_slides.html#two-heating-seasons-of-hvac-sensor-data",
+    "title": "Detecting and Categorizing Equipment Faults",
+    "section": "Two Heating Seasons of HVAC Sensor Data",
+    "text": "Two Heating Seasons of HVAC Sensor Data\n\n\n\n\n\n\n\n\n\n\n\n\n\nThe Sensor Record: Ten channels—indoor and outdoor temperature, humidity, setpoint, power, and energy—polled every 15 minutes across two heating seasons in Turin, Italy.\nBaseline vs. Live Test: A 6-month summer shutdown splits the timeline cleanly in two. Season 1 establishes normal behavior and recurring fault categories; Season 2 is evaluated against those locked rules to test live monitoring without retraining.\n\nBuilt for Real Data: Short multi-day outages remain untouched with no artificial filler values, and the method starts without pre-labeled failure logs."
+  },
+  {
+    "objectID": "slides/isoRouting_slides.html#application-to-two-heating-seasons-of-hvac-data",
+    "href": "slides/isoRouting_slides.html#application-to-two-heating-seasons-of-hvac-data",
+    "title": "Detecting and Categorizing Equipment Faults",
+    "section": "Application to Two Heating Seasons of HVAC Data",
+    "text": "Application to Two Heating Seasons of HVAC Data\n\n\n\n\n\n\n\n\n\n\n\n\n\nSensor Record: Ten channels—indoor and outdoor temperature, humidity, setpoint, power, and energy—polled every 15 minutes across two heating seasons in an R&D building.\nBaseline vs. Live Test: A 6-month summer shutdown splits the dataset in two. Season 1 establishes normal behavior and recurring fault categories; Season 2 is evaluated against those locked rules to test live monitoring.\n\nMinimal Preparation: Short multi-day outages remain untouched with no artificial filler values, and the method starts without pre-labeled failure logs."
+  },
+  {
+    "objectID": "slides/isoRouting_slides.html#tracking-changes-and-gaps-between-sensors",
+    "href": "slides/isoRouting_slides.html#tracking-changes-and-gaps-between-sensors",
+    "title": "Detecting and Categorizing Equipment Faults",
+    "section": "Tracking Changes and Gaps Between Sensors",
+    "text": "Tracking Changes and Gaps Between Sensors\n\n\n\n\n\n\n\n\n\n\n\n\n\nRaw data is Limited: A single reading is a snapshot and lacks context on its own. Supply air at 22°C indicates heating when the room is 18°C, but cooling when the room is 26°C.\nWe Derive 24 Signals: Converting the 10 raw sensors into derived measurements captures how the equipment behaves over time: gaps between linked sensors (such as supply vs. return temperature or moisture margins), 15-minute changes, and duration of continuous increase/decrease.\n\nWhy It Matters: Encoding gaps and movement enables the algorithm to better distinguish routine operating dynamics from abnormal behavior."
+  },
+  {
+    "objectID": "slides/isoRouting_slides.html#preparing-sensor-data-for-detection",
+    "href": "slides/isoRouting_slides.html#preparing-sensor-data-for-detection",
+    "title": "Detecting and Categorizing Equipment Faults",
+    "section": "Preparing Sensor Data for Detection",
+    "text": "Preparing Sensor Data for Detection\n\n\n\n\n\n\n\n\n\n\n\n\n\nRaw Data Is Limited: A single reading is a snapshot and lacks context on its own. Supply air at 22°C indicates heating when the room is 18°C, but cooling when the room is 26°C.\nWe Derive 24 Signals: Converting the 10 raw sensors into derived measurements captures how the equipment behaves over time: gaps between linked sensors (such as supply vs. return temperature or moisture margins), 15-minute changes, and duration of continuous increase/decrease.\n\nWhy It Matters: Encoding gaps and movement enables the algorithm to better distinguish routine operating dynamics from abnormal behavior."
+  },
+  {
+    "objectID": "slides/isoRouting_slides.html#checking-which-signals-help-detection",
+    "href": "slides/isoRouting_slides.html#checking-which-signals-help-detection",
+    "title": "Detecting and Categorizing Equipment Faults",
+    "section": "Checking Which Signals Help Detection",
+    "text": "Checking Which Signals Help Detection\n\n\n\n\n\n\n\n\n\n\n\n\n\nExample: Because power and energy step between low, medium, and high levels, counting how long the unit stays in each mode seems like a useful addition.\nBut: Adding those six duration counters reduces readings scoring 0.60 or above from 194 to 15—an effect confirmed even when tested at fixed signal count. Routine schedule swings in those counters dilute separation in the model.\n\nFast Screening: Because scoring runs in seconds, candidate signals can be audited individually—retaining those that sharpen anomalies and dropping those that blur them."
+  },
+  {
+    "objectID": "slides/isoRouting_slides.html#identifying-signals-that-help-detection",
+    "href": "slides/isoRouting_slides.html#identifying-signals-that-help-detection",
+    "title": "Detecting and Categorizing Equipment Faults",
+    "section": "Identifying Signals That Help Detection",
+    "text": "Identifying Signals That Help Detection\n\n\n\n\n\n\n\n\n\n\n\n\n\nExample: Because power and energy step between low, medium, and high levels, counting how long the unit stays in each mode seems like a useful addition.\nResult: Adding those six duration counters reduces time points scoring 0.60 or above from 191 to 15—an effect confirmed even when tested at fixed signal count. Routine schedule swings in those counters dilute separation in the model.\n\nFast Screening: Because scoring runs in seconds, candidate signals can be audited individually—retaining those that sharpen anomalies and dropping those that blur them."
+  },
+  {
+    "objectID": "slides/isoRouting_slides.html#choosing-the-alert-cutoff",
+    "href": "slides/isoRouting_slides.html#choosing-the-alert-cutoff",
+    "title": "Detecting and Categorizing Equipment Faults",
+    "section": "Choosing the Alert Cutoff",
+    "text": "Choosing the Alert Cutoff\n\n\n\n\n\n\n\n\n\n\n\n\n\nThe Trade-Off: Setting the cutoff too low pulls routine operating variation into the alert pool, blending minor fluctuations together. Setting it too high leaves too few events to identify recurring patterns.\nTesting Cutoffs: Sweeping candidate cutoffs on Season 1 tracks both alert volume and whether the flagged readings split into distinct groups rather than forming a single blurry cloud.\n\nSelecting 0.60: At 0.60, Season 1 alerts drop to a manageable share while group separation remains clear—giving a clean set of events to categorize next."
+  },
+  {
+    "objectID": "slides/isoRouting_slides.html#identifying-signals-that-help-detection-two-seasons",
+    "href": "slides/isoRouting_slides.html#identifying-signals-that-help-detection-two-seasons",
+    "title": "Detecting and Categorizing Equipment Faults",
+    "section": "Identifying Signals That Help Detection (Two Seasons)",
+    "text": "Identifying Signals That Help Detection (Two Seasons)\n\n\n\n\n\n\n\n\n\n\n\n\n\nExample: Because power and energy step between low, medium, and high levels, counting how long the unit stays in each mode seems like a useful addition.\nResult: Adding those six duration counters reduces time points scoring 0.60 or above from 191 to 15—an effect confirmed even when tested at fixed signal count. Routine schedule swings in those counters dilute separation in the model.\n\nFast Screening: Because scoring runs in seconds, candidate signals can be audited individually—retaining those that sharpen anomalies and dropping those that blur them."
+  },
+  {
+    "objectID": "slides/isoRouting_slides.html#choosing-the-alert-cutoff-season-1",
+    "href": "slides/isoRouting_slides.html#choosing-the-alert-cutoff-season-1",
+    "title": "Detecting and Categorizing Equipment Faults",
+    "section": "Choosing the Alert Cutoff (Season 1)",
+    "text": "Choosing the Alert Cutoff (Season 1)\n\n\n\n\n\n\n\n\n\n\n\n\n\nThe Trade-Off: Setting the cutoff too low pulls routine operating variation into the alert pool. Setting it too high leaves too few events to identify recurring patterns.\nTesting Cutoffs: Sweeping candidate cutoffs on Season 1 tracks alert volume alongside whether flagged events split into distinct groups while showing broken sensor relationships.\n\nSelecting 0.60: Between 0.59 and 0.61, group separation peaks and dependency breaks stay elevated before declining. Fixing the cutoff at 0.60 yields a clean tail (129 events) ready to categorize next."
+  },
+  {
+    "objectID": "slides/isoRouting_slides.html#grouping-anomalies-into-fault-categories-season-1",
+    "href": "slides/isoRouting_slides.html#grouping-anomalies-into-fault-categories-season-1",
+    "title": "Detecting and Categorizing Equipment Faults",
+    "section": "Grouping Anomalies into Fault Categories (Season 1)",
+    "text": "Grouping Anomalies into Fault Categories (Season 1)\n\n\n\n\n\n\n\n\n\n\n\n\n\nFrom Alerts to Categories: An anomaly score flags that a reading is unusual, not what type of issue it is. Sorting alerts into groups turns raw flags into recognizable fault types.\nMeasuring Similarity: Flagged events are compared by how often they land in the same groups, then split into categories. The map summarizes those distances in two dimensions so nearby points share similar sensor patterns.\n\nFour Season 1 Categories: The 129 flagged time points separate into 4 groups—forming a reference catalog before we inspect what each group represents physically."
+  },
+  {
+    "objectID": "slides/isoRouting_slides.html#grouping-anomalies-into-fault-categories-season-1-1",
+    "href": "slides/isoRouting_slides.html#grouping-anomalies-into-fault-categories-season-1-1",
+    "title": "Detecting and Categorizing Equipment Faults",
+    "section": "Grouping Anomalies into Fault Categories (Season 1)",
+    "text": "Grouping Anomalies into Fault Categories (Season 1)\n\n\n\n\n\n\n\n\n\n\n\n\n\nFrom Alerts to Categories: A high anomaly score flags an unusual reading, but not what type of issue it is. Clustering alerts into groups yields recognizable fault types.\nBuilding the Tree: Flagged events are compared by how often they stay together during anomaly scoring. Hierarchical clustering then divides them into distinct branches—events joining lower on the tree share closer sensor behavior.\n\nFour Categories in Season 1: Cutting the tree at the dashed line optimally separates the 129 flagged time points into 4 groups—forming a reference catalog which we can next inspect to diagnose faults."
+  },
+  {
+    "objectID": "slides/isoRouting_slides.html#diagnosing-the-four-fault-categories-season-1",
+    "href": "slides/isoRouting_slides.html#diagnosing-the-four-fault-categories-season-1",
+    "title": "Detecting and Categorizing Equipment Faults",
+    "section": "Diagnosing the Four Fault Categories (Season 1)",
+    "text": "Diagnosing the Four Fault Categories (Season 1)\n\n\n\n\n\n\n\n\n\n\n\n\n\nReading the Signatures: Comparing each group’s median reading against normal Season 1 operation—measured in standard shifts from baseline—reveals which sensors drive every category. Red marks unusually high values; blue marks unusually low values.\nDistinct Physical Fingerprints: Each category lights up a different combination of temperature, humidity, or power signals rather than repeating the same shift at different magnitudes.\n\nBuilding a Fault Catalog: A technician or engineer only needs to inspect each category’s signature once to assign a plain-English operational label—turning anonymous clusters into reusable definitions for live monitoring."
+  },
+  {
+    "objectID": "slides/isoRouting_slides.html#diagnosing-the-four-categories-season-1",
+    "href": "slides/isoRouting_slides.html#diagnosing-the-four-categories-season-1",
+    "title": "Detecting and Categorizing Equipment Faults",
+    "section": "Diagnosing the Four Categories (Season 1)",
+    "text": "Diagnosing the Four Categories (Season 1)\n\n\n\n\n\n\n\n\n\n\n\n\n\nRepresentative Events: Rather than reviewing all 129 alerts, each category is summarized by its most central example over a ±2-hour raw sensor window.\nArchetype 1: Supply cools and humidity spikes; steady power.\nArchetype 2: Startup—power rises, air warms, humidity drops.\nArchetype 3: Supply temp surge under steady high power.\nArchetype 4: Shutdown—power drops to zero, air cools.\n\nCatalog Ready: Reviewing these four plots once turns anonymous clusters into named operating events—ready to classify incoming Season 2 telemetry automatically."
+  },
+  {
+    "objectID": "slides/isoRouting_slides.html#tracking-archetypes-below-the-cutoff-season-1",
+    "href": "slides/isoRouting_slides.html#tracking-archetypes-below-the-cutoff-season-1",
+    "title": "Detecting and Categorizing Equipment Faults",
+    "section": "Tracking Archetypes Below the Cutoff (Season 1)",
+    "text": "Tracking Archetypes Below the Cutoff (Season 1)\n\n\n\n\n\n\n\n\n\n\n\n\n\nExtending Below 0.60: Locking the baseline sets a similarity boundary around each archetype. Re-scanning Season 1 captures milder occurrences below 0.60.\nSeasonal Behavior:\nArchetype 1: Autumn only (moisture shifts).\nArchetype 2: Mid-winter peak, easing in spring.\nArchetype 3: Mostly below 0.60, drifting down.\nArchetype 4: Single isolated shutdown.\n\nWear vs. Routine Load: Fitting trend curves can separate seasonal load from progressive wear—steadily rising scores or accelerating frequency (not seen here)."
+  },
+  {
+    "objectID": "slides/isoRouting_slides.html#routing-incoming-telemetry-without-retraining-season-2",
+    "href": "slides/isoRouting_slides.html#routing-incoming-telemetry-without-retraining-season-2",
+    "title": "Detecting and Categorizing Equipment Faults",
+    "section": "Routing Incoming Telemetry Without Retraining (Season 2)",
+    "text": "Routing Incoming Telemetry Without Retraining (Season 2)\n\n\n\n\n\n\n\n\n\n\n\n\n\nZero Retraining: All 16,634 Season 2 readings pass through the locked Season 1 model and are compared against each archetype’s similarity boundary.\nThree-Way Triage:\nBackground (98.9%): Normal operation below 0.60.\nKnown Archetypes (166): Matched to Season 1 patterns, including milder occurrences below 0.60.\nNovel Anomalies (17): High-scoring events (&gt;= 0.60) outside every Season 1 boundary.\n\nProtecting the Catalog: Rather than forcing unseen faults into an old label, the router quarantines all 17 novel events for dedicated inspection next."
+  },
+  {
+    "objectID": "slides/isoRouting_slides.html#diagnosing-the-four-novel-modes-season-2",
+    "href": "slides/isoRouting_slides.html#diagnosing-the-four-novel-modes-season-2",
+    "title": "Detecting and Categorizing Equipment Faults",
+    "section": "Diagnosing the Four Novel Modes (Season 2)",
+    "text": "Diagnosing the Four Novel Modes (Season 2)\n\n\n\n\n\n\n\n\n\n\n\n\n\nClustering the Unknowns: Rather than retraining on all data, the 17 novel events are clustered separately into 4 new distinct modes across two seasonal windows.\nNovel 1: 1-hr power pulse; supply cools as return warms (damper flush).\nNovel 2: Sustained supply surge at zero power (possible stuck valve).\nNovel 3: Power step-up with sharp coil cooling (cooling / defrost).\nNovel 4: Power step-up after rising return humidity (dehumidification).\n\nClosing the Loop: Each novel mode can now be escalated for inspection—or promoted into the fault catalog for automated routing going forward."
   }
 ]
