@@ -23,7 +23,7 @@ Operations Research and Analytics focus on transforming data into insights to ma
 - **Predictive Analytics:** Provides insight into what will happen in the future.
 - **Prescriptive Analytics:** Helps with decision-making by providing actionable advice.
 
-Each prototype below pairs a non-technical practical overview (with presentation slides for decision-makers) and a technical summary (with the full report and source code). You can also browse directly using the navigation bar above.
+Each entry below provides a non-technical practical overview with presentation slides for decision-makers, paired where applicable with a technical summary, full report, and source code. You can also browse directly using the navigation bar above.
 
 # Prototypes
 
@@ -38,6 +38,16 @@ Optimizing Property Maintenance Prior to Inspection (NSPIRE)
   [Presentation Slides](https://joelRMath.github.io/NSPIRE/slides/nspiresim_slides.html){target="_blank"}
 - **Technical Summary:** Modular R (S4) Monte Carlo simulation engine combining a DAG task scheduler, Beta-PERT repair durations, context-aware transit friction, stochastic post-prep defect decay, and HUD random unit sampling.  
   [Technical Report](https://joelRMath.github.io/NSPIRE/vignettes/nspire_model.html){target="_blank"} · [GitHub Repository](https://github.com/joelRMath/NSPIRE){target="_blank"}
+::::
+
+:::: {.proto-entry}
+::: {.proto-title}
+Sustainable Organization of Maintenance Supplies (Behavioral Design)
+:::
+
+- **Practical Overview:** Provides property maintenance teams with an actionable blueprint to reduce daily storage friction, streamline supply retrieval across multi-site portfolios, and build self-sustaining organizational habits.  
+  [Presentation Slides](slides/SupplyOrg.html){target="_blank"}
+- **Operational Framework:** Pairs a three-tier Hub-and-Spoke storage architecture (Main Hub, Satellite Closets, Heavy Storage) with environmental and habit-based design rooted in James Clear's *4 Laws of Habit Change* and identity-driven team ownership.
 ::::
 
 ## Predictive Analytics

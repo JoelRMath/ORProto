@@ -11,7 +11,7 @@
     "href": "index.html",
     "title": "Operations Research Prototypes",
     "section": "",
-    "text": "Welcome to my Operations Research portfolio.\nOperations Research and Analytics focus on transforming data into insights to make better decisions. To help navigate this site, my prototypes are organized into the three major analytical categories:\nEach prototype below pairs a non-technical practical overview (with presentation slides for decision-makers) and a technical summary (with the full report and source code). You can also browse directly using the navigation bar above."
+    "text": "Welcome to my Operations Research portfolio.\nOperations Research and Analytics focus on transforming data into insights to make better decisions. To help navigate this site, my prototypes are organized into the three major analytical categories:\nEach entry below provides a non-technical practical overview with presentation slides for decision-makers, paired where applicable with a technical summary, full report, and source code. You can also browse directly using the navigation bar above."
   },
   {
     "objectID": "index.html#methodological-foundations",
@@ -46,7 +46,7 @@
     "href": "index.html#prescriptive-analytics",
     "title": "Operations Research Prototypes",
     "section": "Prescriptive Analytics",
-    "text": "Prescriptive Analytics\n\n\nOptimizing Property Maintenance Prior to Inspection (NSPIRE)\n\n\nPractical Overview: Helps property management teams plan crew capacity, pre-inspection walkthroughs, and prep timelines to pass HUD inspections reliably while avoiding last-minute overtime spikes and unfinished backlogs.\nPresentation Slides\nTechnical Summary: Modular R (S4) Monte Carlo simulation engine combining a DAG task scheduler, Beta-PERT repair durations, context-aware transit friction, stochastic post-prep defect decay, and HUD random unit sampling.\nTechnical Report · GitHub Repository"
+    "text": "Prescriptive Analytics\n\n\nOptimizing Property Maintenance Prior to Inspection (NSPIRE)\n\n\nPractical Overview: Helps property management teams plan crew capacity, pre-inspection walkthroughs, and prep timelines to pass HUD inspections reliably while avoiding last-minute overtime spikes and unfinished backlogs.\nPresentation Slides\nTechnical Summary: Modular R (S4) Monte Carlo simulation engine combining a DAG task scheduler, Beta-PERT repair durations, context-aware transit friction, stochastic post-prep defect decay, and HUD random unit sampling.\nTechnical Report · GitHub Repository\n\n\n\n\nSustainable Organization of Maintenance Supplies (Behavioral Design)\n\n\nPractical Overview: Provides property maintenance teams with an actionable blueprint to reduce daily storage friction, streamline supply retrieval across multi-site portfolios, and build self-sustaining organizational habits.\nPresentation Slides\nOperational Framework: Pairs a three-tier Hub-and-Spoke storage architecture (Main Hub, Satellite Closets, Heavy Storage) with environmental and habit-based design rooted in James Clear’s 4 Laws of Habit Change and identity-driven team ownership."
   },
   {
     "objectID": "index.html#predictive-analytics",

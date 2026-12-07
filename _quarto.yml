@@ -26,6 +26,11 @@ website:
           - text: "GitHub Repository"
             icon: github
             href: https://github.com/joelRMath/NSPIRE
+          - text: "---"
+          - text: "Sustainable Organization of Maintenance Supplies"
+          - text: "Presentation Slides"
+            icon: easel
+            href: slides/SupplyOrg.html
       - text: Descriptive Analytics
         menu:
           - text: "Analysis of a Service Requests Dataset"
