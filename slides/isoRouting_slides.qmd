@@ -6,14 +6,11 @@ date: today
 format:
   revealjs:
     theme: [default, custom.scss]
-    width: 1280
-    height: 720
-    margin: 0.04
-    controls: true
     slide-number: true
+    transition: slide
     embed-resources: true
-    transition: fade
-    footer: "Operations Research Prototypes · Equipment Fault Routing"
+    link-external-newwindow: true
+    include-after-body: footer-date.html
 ---
 
 ```{r}
@@ -61,8 +58,8 @@ theme_slide <- function(base_size = 13) {
 
 ## Reading Multiple Equipment Sensors Together
 
-:::: {.split-fig}
-::: {.split-chart}
+::::: {.split-fig}
+:::: {.split-chart .fragment}
 ```{r}
 #| label: slide-raw-sensors-week
 #| echo: false
@@ -116,23 +113,24 @@ ggplot(hvac_week, aes(x = timestamp, y = value, color = sensor_label)) +
     panel.spacing   = unit(0.32, "lines")
   )
 ```
+::::
+
+:::: {.callout-side}
+::: incremental
+- **A Common Starting Point:** Equipment monitoring typically begins with high and low limits on individual gauges—a safeguard for threshold breaches.
+- **Using Sensors Together:** When a machine has multiple sensors installed, reading their **combined values** adds context. Because energy, temperature, and humidity interact as one linked system, comparing them together reveals operating patterns that no single gauge shows on its own.
 :::
 
-::: {.callout-side}
-**A Common Starting Point:** Equipment monitoring typically begins with high and low limits on individual gauges—a safeguard for threshold breaches.
-
-**Using Sensors Together:** When a machine has multiple sensors installed, reading their **combined values** adds context. Because energy, temperature, and humidity interact as one linked system, comparing them together reveals operating patterns that no single gauge shows on its own.
-
-::: {.ops-note}
-**The Opportunity:** Combining multiple sensors is not a trivial task, yet it is feasible to detect unusual combinations automatically and group them into fault categories.
-:::
+::: {.ops-note .fragment}
+[**The Opportunity:**]{.accent-blue} Combining multiple sensors is not a trivial task, yet it is feasible to detect unusual combinations automatically and group them into fault categories.
 :::
 ::::
+:::::
 
 ## Finding Unusual Combinations Across Sensors
 
 ::::: {.split-fig}
-:::: {.split-chart}
+:::: {.split-chart .fragment}
 ```{r}
 #| label: slide-2d-intuition
 #| echo: false
@@ -176,12 +174,13 @@ patchwork::wrap_plots(p_temp, p_energy, ncol = 2) +
 ::::
 
 :::: {.callout-side}
-**Why It Is Difficult:** Dense areas mark normal operation, while lone points signal anomalies. Because normal operation forms complex geometric structures across **10 sensors at once** (45 sensor pairs), setting hand-crafted rules is not practical.
+::: incremental
+- **Why It Is Difficult:** Dense areas mark normal operation, while lone points signal anomalies. Because normal operation forms complex geometric structures across **10 sensors at once** (45 sensor pairs), setting hand-crafted rules is not practical.
+- **How It Is Solved:** Instead of mapping every normal shape, [an algorithm]{.method-tip data-tip="Isolation Forest" tabindex="0"} repeatedly splits the data with simple sensor cutoffs. Dense normal areas take many splits to single out a point; lone anomaly points stand apart in just a few steps, earning a high [anomaly score]{.method-tip data-tip="Scaled from 0 to 1" tabindex="0"}.
+:::
 
-**How It Is Solved:** Instead of mapping every normal shape, [an algorithm]{.method-tip data-tip="Isolation Forest" tabindex="0"} repeatedly splits the data with simple sensor cutoffs. Dense normal areas take many splits to single out a point; lone anomaly points stand apart in just a few steps, earning a high [anomaly score]{.method-tip data-tip="Scaled from 0 to 1" tabindex="0"}.
-
-::: {.ops-note}
-**Categorizing Faults:** Tracking how often two anomalies [land in the same groups]{.method-tip data-tip="Leaf-node Hamming distance" tabindex="0"} measures how similar they are—allowing automatic categorization.
+::: {.ops-note .fragment}
+[**Categorizing Faults:**]{.accent-blue} Tracking how often two anomalies [land in the same groups]{.method-tip data-tip="Leaf-node Hamming distance" tabindex="0"} measures how similar they are—allowing automatic categorization.
 :::
 ::::
 :::::
@@ -189,7 +188,7 @@ patchwork::wrap_plots(p_temp, p_energy, ncol = 2) +
 ## Application to Two Heating Seasons of HVAC Data
 
 ::::: {.split-fig}
-:::: {.split-chart}
+:::: {.split-chart .fragment}
 ```{r}
 #| label: slide-dataset-timeline
 #| echo: false
@@ -269,12 +268,13 @@ ggplot(daily_cov, aes(x = date, y = measurements, fill = period)) +
 ::::
 
 :::: {.callout-side}
-**Sensor Record:** Ten channels—indoor and outdoor temperature, humidity, setpoint, power, and energy—polled every 15 minutes across two heating seasons in an R&D building.
+::: incremental
+- **Sensor Record:** Ten channels—indoor and outdoor temperature, humidity, setpoint, power, and energy—polled every 15 minutes across two heating seasons in an R&D building.
+- **Baseline vs. Live Test:** A 6-month summer shutdown splits the dataset in two. **Season 1** establishes normal behavior and recurring fault categories; **Season 2** is evaluated against those locked rules to test live monitoring.
+:::
 
-**Baseline vs. Live Test:** A 6-month summer shutdown splits the dataset in two. **Season 1** establishes normal behavior and recurring fault categories; **Season 2** is evaluated against those locked rules to test live monitoring.
-
-::: {.ops-note}
-**Minimal Preparation:** Short multi-day outages remain untouched with no artificial filler values, and the method starts [without pre-labeled failure logs]{.method-tip data-tip="Unsupervised fault learning" tabindex="0"}.
+::: {.ops-note .fragment}
+[**Minimal Preparation:**]{.accent-blue} Short multi-day outages remain untouched with no artificial filler values, and the method starts [without pre-labeled failure logs]{.method-tip data-tip="Unsupervised fault learning" tabindex="0"}.
 :::
 ::::
 :::::
@@ -282,7 +282,7 @@ ggplot(daily_cov, aes(x = date, y = measurements, fill = period)) +
 ## Preparing Sensor Data for Detection
 
 ::::: {.split-fig}
-:::: {.split-chart}
+:::: {.split-chart .fragment}
 ```{r}
 #| label: slide-feature-engineering
 #| echo: false
@@ -340,12 +340,13 @@ patchwork::wrap_plots(p_gap, p_diff, ncol = 2) +
 ::::
 
 :::: {.callout-side}
-**Raw Data Is Limited:** A single reading is a snapshot and lacks context on its own. Supply air at `22°C` indicates heating when the room is `18°C`, but cooling when the room is `26°C`.
+::: incremental
+- **Raw Data Is Limited:** A single reading is a snapshot and lacks context on its own. Supply air at `22°C` indicates heating when the room is `18°C`, but cooling when the room is `26°C`.
+- **We Derive 24 Signals:** Converting the 10 raw sensors into [derived measurements]{.method-tip data-tip="Feature engineering" tabindex="0"} captures how the equipment behaves over time: **gaps between linked sensors** (such as supply vs. return temperature or moisture margins), **15-minute changes**, and **duration of continuous increase/decrease**.
+:::
 
-**We Derive 24 Signals:** Converting the 10 raw sensors into [derived measurements]{.method-tip data-tip="Feature engineering" tabindex="0"} captures how the equipment behaves over time: **gaps between linked sensors** (such as supply vs. return temperature or moisture margins), **15-minute changes**, and **duration of continuous increase/decrease**.
-
-::: {.ops-note}
-**Why It Matters:** Encoding gaps and movement enables the algorithm to better distinguish routine operating dynamics from abnormal behavior.
+::: {.ops-note .fragment}
+[**Why It Matters:**]{.accent-blue} Encoding gaps and movement enables the algorithm to better distinguish routine operating dynamics from abnormal behavior.
 :::
 ::::
 :::::
@@ -353,7 +354,7 @@ patchwork::wrap_plots(p_gap, p_diff, ncol = 2) +
 ## Identifying Signals That Help Detection (Seasons 1 + 2)
 
 ::::: {.split-fig}
-:::: {.split-chart}
+:::: {.split-chart .fragment}
 ```{r}
 #| label: slide-signal-screening
 #| echo: false
@@ -501,12 +502,13 @@ patchwork::wrap_plots(p_full, p_tail, ncol = 2, widths = c(1, 1.15))
 ::::
 
 :::: {.callout-side}
-**Example:** Because power and energy step between low, medium, and high levels, counting how long the unit stays in each mode seems like a useful addition.
+::: incremental
+- **Example:** Because power and energy step between low, medium, and high levels, counting how long the unit stays in each mode seems like a useful addition.
+- **Result:** Adding those six duration counters reduces time points scoring `0.60` or above from **191 to 15**—an effect confirmed even when [tested at fixed signal count]{.method-tip data-tip="Monte Carlo permutation test (24 of 30)" tabindex="0"}. Routine schedule swings in those counters dilute separation in the model.
+:::
 
-**Result:** Adding those six duration counters reduces time points scoring `0.60` or above from **191 to 15**—an effect confirmed even when [tested at fixed signal count]{.method-tip data-tip="Monte Carlo permutation test (24 of 30)" tabindex="0"}. Routine schedule swings in those counters dilute separation in the model.
-
-::: {.ops-note}
-**Fast Screening:** Because scoring runs in seconds, candidate signals can be [audited individually]{.method-tip data-tip="Leave-one-out ablation" tabindex="0"}—retaining those that sharpen anomalies and dropping those that blur them.
+::: {.ops-note .fragment}
+[**Fast Screening:**]{.accent-blue} Because scoring runs in seconds, candidate signals can be [audited individually]{.method-tip data-tip="Leave-one-out ablation" tabindex="0"}—retaining those that sharpen anomalies and dropping those that blur them.
 :::
 ::::
 :::::
@@ -514,7 +516,7 @@ patchwork::wrap_plots(p_full, p_tail, ncol = 2, widths = c(1, 1.15))
 ## Choosing the Anomaly Score Cutoff (Season 1)
 
 ::::: {.split-fig}
-:::: {.split-chart}
+:::: {.split-chart .fragment}
 ```{r}
 #| label: slide-threshold-sweep
 #| echo: false
@@ -631,12 +633,13 @@ patchwork::wrap_plots(p_vol, p_dip, p_lid, ncol = 1, heights = c(1, 0.95, 1.05))
 ::::
 
 :::: {.callout-side}
-**The Trade-Off:** Setting the cutoff too low pulls routine operating variation into the alert pool. Setting it too high leaves too few events to identify recurring patterns.
+::: incremental
+- **The Trade-Off:** Setting the cutoff too low pulls routine operating variation into the alert pool. Setting it too high leaves too few events to identify recurring patterns.
+- **Testing Cutoffs:** Sweeping candidate cutoffs on Season 1 tracks alert volume alongside whether flagged events [split into distinct groups (Dip(D))]{.method-tip data-tip="Hartigan's Dip Test" tabindex="0"} while showing [broken sensor relationships (LID)]{.method-tip data-tip="Local Intrinsic Dimensionality" tabindex="0"}.
+:::
 
-**Testing Cutoffs:** Sweeping candidate cutoffs on Season 1 tracks alert volume alongside whether flagged events [split into distinct groups (Dip(D))]{.method-tip data-tip="Hartigan's Dip Test" tabindex="0"} while showing [broken sensor relationships (LID)]{.method-tip data-tip="Local Intrinsic Dimensionality" tabindex="0"}.
-
-::: {.ops-note}
-**Selecting `0.60`:** Between `0.59` and `0.61`, group separation peaks and dependency breaks stay elevated before declining. Fixing the cutoff at `0.60` yields a clean tail (`r comma(n_at_60)` events) ready to categorize next.
+::: {.ops-note .fragment}
+[**Selecting `0.60`:**]{.accent-blue} Between `0.59` and `0.61`, group separation peaks and dependency breaks stay elevated before declining. Fixing the cutoff at `0.60` yields a clean tail (`r comma(n_at_60)` events) ready to categorize next.
 :::
 ::::
 :::::
@@ -644,7 +647,7 @@ patchwork::wrap_plots(p_vol, p_dip, p_lid, ncol = 1, heights = c(1, 0.95, 1.05))
 ## Grouping Anomalies into Fault Categories (Season 1)
 
 ::::: {.split-fig}
-:::: {.split-chart}
+:::: {.split-chart .fragment}
 ```{r}
 #| label: slide-s1-clusters
 #| echo: false
@@ -793,13 +796,15 @@ ggplot() +
   )
 ```
 ::::
+
 :::: {.callout-side}
-**From Alerts to Categories:** A high anomaly score flags an unusual reading, but not what type of issue it is. Clustering alerts into groups yields recognizable fault types.
+::: incremental
+- **From Alerts to Categories:** A high anomaly score flags an unusual reading, but not what type of issue it is. Clustering alerts into groups yields recognizable fault types.
+- **Building the Tree:** Flagged events are compared by how often they [stay together during anomaly scoring]{.method-tip data-tip="Leaf-node Hamming distance" tabindex="0"}. [Hierarchical clustering]{.method-tip data-tip="DIANA divisive clustering" tabindex="0"} then divides them into distinct branches—events joining lower on the tree share closer sensor behavior.
+:::
 
-**Building the Tree:** Flagged events are compared by how often they [stay together during anomaly scoring]{.method-tip data-tip="Leaf-node Hamming distance" tabindex="0"}. [Hierarchical clustering]{.method-tip data-tip="DIANA divisive clustering" tabindex="0"} then divides them into distinct branches—events joining lower on the tree share closer sensor behavior.
-
-::: {.ops-note}
-**Four Categories in Season 1:** Cutting the tree at the dashed line [optimally separates]{.method-tip data-tip="Global Silhouette Score" tabindex="0"} the `r comma(n_60)` flagged time points into **4 groups**—forming a reference catalog which we can next inspect to diagnose faults.
+::: {.ops-note .fragment}
+[**Four Categories in Season 1:**]{.accent-blue} Cutting the tree at the dashed line [optimally separates]{.method-tip data-tip="Global Silhouette Score" tabindex="0"} the `r comma(n_60)` flagged time points into **4 groups**—forming a reference catalog which we can next inspect to diagnose faults.
 :::
 ::::
 :::::
@@ -807,7 +812,7 @@ ggplot() +
 ## Diagnosing the Four Categories (Season 1)
 
 ::::: {.split-fig}
-:::: {.split-chart}
+:::: {.split-chart .fragment}
 ```{r}
 #| label: slide-s1-archetypes
 #| echo: false
@@ -912,15 +917,13 @@ ggplot(plot_data, aes(x = Relative_Time, y = Value, color = Archetype)) +
 ::::
 
 :::: {.callout-side}
-**Representative Events:** Rather than reviewing all `r comma(n_60)` alerts, each category is summarized by its [most central example]{.method-tip data-tip="Cluster medoid (archetype)" tabindex="0"} over a ±2-hour raw sensor window.
+::: incremental
+- **Representative Events:** Rather than reviewing all `r comma(n_60)` alerts, each category is summarized by its [most central example]{.method-tip data-tip="Cluster medoid (archetype)" tabindex="0"} over a ±2-hour raw sensor window.
+- **Archetype 1:** Supply cools and humidity spikes; steady power. <br> **Archetype 2:** Startup—power rises, air warms, humidity drops. <br> **Archetype 3:** Supply temp surge under steady high power. <br> **Archetype 4:** Shutdown—power drops to zero, air cools.
+:::
 
-**Archetype 1:** Supply cools and humidity spikes; steady power.\
-**Archetype 2:** Startup—power rises, air warms, humidity drops.\
-**Archetype 3:** Supply temp surge under steady high power.\
-**Archetype 4:** Shutdown—power drops to zero, air cools.
-
-::: {.ops-note}
-**Catalog Ready:** Reviewing these four plots once turns anonymous clusters into named operating events—ready to classify incoming Season 2 telemetry automatically.
+::: {.ops-note .fragment}
+[**Catalog Ready:**]{.accent-blue} Reviewing these four plots once turns anonymous clusters into named operating events—ready to classify incoming Season 2 telemetry automatically.
 :::
 ::::
 :::::
@@ -928,7 +931,7 @@ ggplot(plot_data, aes(x = Relative_Time, y = Value, color = Archetype)) +
 ## Tracking Archetypes Below the Cutoff (Season 1)
 
 ::::: {.split-fig}
-:::: {.split-chart}
+:::: {.split-chart .fragment}
 ```{r}
 #| label: slide-s1-subthreshold
 #| echo: false
@@ -992,16 +995,13 @@ ggplot(routed_archetypes, aes(x = timestamp, y = anomaly_score, color = Archetyp
 ::::
 
 :::: {.callout-side}
-**Extending Below `0.60`:** Locking the baseline sets a [similarity boundary]{.method-tip data-tip="Maximum baseline leaf-Hamming distance (cluster radius)" tabindex="0"} around each archetype. Re-scanning Season 1 captures milder occurrences below `0.60`.
+::: incremental
+- **Extending Below `0.60`:** Locking the baseline sets a [similarity boundary]{.method-tip data-tip="Maximum baseline leaf-Hamming distance (cluster radius)" tabindex="0"} around each archetype. Re-scanning Season 1 captures milder occurrences below `0.60`.
+- **Seasonal Behavior:** <br> **Archetype 1:** Autumn only (moisture shifts). <br> **Archetype 2:** Mid-winter peak, easing in spring. <br> **Archetype 3:** Mostly below `0.60`, drifting down. <br> **Archetype 4:** Single isolated shutdown.
+:::
 
-**Seasonal Behavior:**\
-**Archetype 1:** Autumn only (moisture shifts).\
-**Archetype 2:** Mid-winter peak, easing in spring.\
-**Archetype 3:** Mostly below `0.60`, drifting down.\
-**Archetype 4:** Single isolated shutdown.
-
-::: {.ops-note}
-**Wear vs. Routine Load:** Fitting [trend curves]{.method-tip data-tip="Generalized Additive Model (GAM) smoother" tabindex="0"} can separate seasonal load from progressive wear—steadily rising scores or accelerating frequency (not seen here).
+::: {.ops-note .fragment}
+[**Wear vs. Routine Load:**]{.accent-blue} Fitting [trend curves]{.method-tip data-tip="Generalized Additive Model (GAM) smoother" tabindex="0"} can separate seasonal load from progressive wear—steadily rising scores or accelerating frequency (not seen here).
 :::
 ::::
 :::::
@@ -1009,7 +1009,7 @@ ggplot(routed_archetypes, aes(x = timestamp, y = anomaly_score, color = Archetyp
 ## Routing Incoming Telemetry Without Retraining (Season 2)
 
 ::::: {.split-fig}
-:::: {.split-chart}
+:::: {.split-chart .fragment}
 ```{r}
 #| label: slide-s2-routing
 #| echo: false
@@ -1159,15 +1159,13 @@ patchwork::wrap_plots(p_bar, p_time, ncol = 1, heights = c(1.08, 1.32))
 ::::
 
 :::: {.callout-side}
-**No Retraining:** All `r comma(n_stream_total)` Season 2 readings pass through the locked Season 1 model and are compared against each archetype's [similarity boundary]{.method-tip data-tip="predict_stream() via leaf-node Hamming distance" tabindex="0"}.
+::: incremental
+- **No Retraining:** All `r comma(n_stream_total)` Season 2 readings pass through the locked Season 1 model and are compared against each archetype's [similarity boundary]{.method-tip data-tip="predict_stream() via leaf-node Hamming distance" tabindex="0"}.
+- **Three-Way Triage:** <br> **Background (`r sprintf("%.1f%%", pct_bg)`):** Normal operation below `0.60`. <br> **Known Archetypes (`r comma(n_known)`):** Matched to Season 1 patterns, including milder occurrences below `0.60`. <br> **Novel Anomalies (`r comma(n_novel)`):** High-scoring events (`>= 0.60`) outside every Season 1 boundary.
+:::
 
-**Three-Way Triage:**\
-**Background (`r sprintf("%.1f%%", pct_bg)`):** Normal operation below `0.60`.\
-**Known Archetypes (`r comma(n_known)`):** Matched to Season 1 patterns, including milder occurrences below `0.60`.\
-**Novel Anomalies (`r comma(n_novel)`):** High-scoring events (`>= 0.60`) outside every Season 1 boundary.
-
-::: {.ops-note}
-**Isolating Unseen Faults:** Rather than forcing unseen faults into an old label, the router quarantines all `r comma(n_novel)` novel events for inspection next.
+::: {.ops-note .fragment}
+[**Isolating Unseen Faults:**]{.accent-blue} Rather than forcing unseen faults into an old label, the router quarantines all `r comma(n_novel)` novel events for inspection next.
 :::
 ::::
 :::::
@@ -1175,7 +1173,7 @@ patchwork::wrap_plots(p_bar, p_time, ncol = 1, heights = c(1.08, 1.32))
 ## Diagnosing the Four Novel Modes (Season 2)
 
 ::::: {.split-fig}
-:::: {.split-chart}
+:::: {.split-chart .fragment}
 ```{r}
 #| label: slide-s2-novel
 #| echo: false
@@ -1302,53 +1300,44 @@ ggplot(novel_plot_df, aes(x = Relative_Time, y = Value, color = Archetype)) +
 ::::
 
 :::: {.callout-side}
-**Clustering the Unknowns:** The `r comma(n_novel)` novel events are [clustered separately]{.method-tip data-tip="isolate_novel_anomalies() via DIANA" tabindex="0"}, yielding an [optimal split]{.method-tip data-tip="Global Silhouette Score" tabindex="0"} of **4 new distinct archetypes**.
+::: incremental
+- **Clustering the Unknowns:** The `r comma(n_novel)` novel events are [clustered separately]{.method-tip data-tip="isolate_novel_anomalies() via DIANA" tabindex="0"}, yielding an [optimal split]{.method-tip data-tip="Global Silhouette Score" tabindex="0"} of **4 new distinct archetypes**.
+- **Novel 1:** 1-hr power pulse; supply cools as return warms *(damper flush)*. <br> **Novel 2:** Sustained supply surge at zero power *(possible stuck valve)*. <br> **Novel 3:** Power step-up with sharp coil cooling *(cooling / defrost)*. <br> **Novel 4:** Power step-up after rising return humidity *(dehumidification)*.
+:::
 
-**Novel 1:** 1-hr power pulse; supply cools as return warms *(damper flush)*.\
-**Novel 2:** Sustained supply surge at zero power *(possible stuck valve)*.\
-**Novel 3:** Power step-up with sharp coil cooling *(cooling / defrost)*.\
-**Novel 4:** Power step-up after rising return humidity *(dehumidification)*.
-
-::: {.ops-note}
-**Closing the Loop:** Each novel mode can now be escalated for inspection and/or promoted into the fault catalog for automated routing going forward.
+::: {.ops-note .fragment}
+[**Closing the Loop:**]{.accent-blue} Each novel mode can now be escalated for inspection and/or promoted into the fault catalog for automated routing going forward.
 :::
 ::::
 :::::
 
 ## Key Takeaways: From Alerts to Action
 
-:::: {.columns style="margin-top: 0.15em;"}
+:::: {.takeaway-grid}
 
-::: {.column width="49%"}
-::: {style="background: #f8fafc; border-left: 4px solid #2780e3; padding: 0.5em 0.8em; border-radius: 4px; margin-bottom: 0.5em; font-size: 0.72em; line-height: 1.34;"}
-**The `isoRouting` R Package (MIT License)**\
-All diagnostics and figures in this deck were generated with `isoRouting` [(author: Joël R. Pradines]{style="color: #0056b3;"})—a free, open-source toolkit ready to audit, adapt, and deploy at zero licensing cost.\
+::: {.takeaway-card .fragment}
+**The `isoRouting` R Package (MIT License)** <br>
+All diagnostics and figures in this deck were generated with `isoRouting` ([author: Joël R. Pradines]{.accent-blue})—a free, open-source toolkit ready to audit, adapt, and deploy at zero licensing cost. <br>
 [github.com/joelRMath/isoRouting](https://github.com/joelRMath/isoRouting)
 :::
 
-::: {style="background: #f8fafc; border-left: 4px solid #7c3aed; padding: 0.5em 0.8em; border-radius: 4px; margin-bottom: 0.45em; font-size: 0.72em; line-height: 1.34;"}
-**Technicians Stay in the Loop**\
-The package groups recurring sensor patterns automatically, without replacing domain expertise. A technician inspects each archetype's raw sensor profile once to diagnose the physical cause and set the response.
-:::
-:::
-
-::: {.column width="2%"}
-:::
-
-::: {.column width="49%"}
-::: {style="background: #f8fafc; border-left: 4px solid #0d9488; padding: 0.5em 0.8em; border-radius: 4px; margin-bottom: 0.5em; font-size: 0.72em; line-height: 1.34;"}
-**Faster Triage, Smarter Escalation**\
+::: {.takeaway-card .accent-green .fragment}
+**Faster Triage, Smarter Escalation** <br>
 Turning generic alarms into named fault types lets teams send the right technician and parts—or skip routine cycles. Unseen patterns trigger a **high-priority alert** rather than hiding under an old label.
 :::
 
-::: {style="background: #f8fafc; border-left: 4px solid #d97706; padding: 0.5em 0.8em; border-radius: 4px; margin-bottom: 0.45em; font-size: 0.72em; line-height: 1.34;"}
-**Beyond HVAC to Other Equipment**\
-HVAC was only the test case. Compact, low-cost sensor retrofits make this workflow practical—physically and financially—for **elevators, boilers, pumps, chillers, and industrial motors**.
+::: {.takeaway-card .accent-purple .fragment}
+**Technicians Stay in the Loop** <br>
+The package groups recurring sensor patterns automatically, without replacing domain expertise. A technician inspects each archetype's raw sensor profile once to diagnose the physical cause and set the response.
 :::
+
+::: {.takeaway-card .accent-amber .fragment}
+**Beyond HVAC to Other Equipment** <br>
+HVAC was only the test case. Compact, low-cost sensor retrofits make this workflow practical—physically and financially—for **elevators, boilers, pumps, chillers, and industrial motors**.
 :::
 
 ::::
 
-::: {.ops-note style="margin-top: 0.35em; font-size: 0.74em;"}
-**Operational Impact:** Pair affordable equipment sensors with an open-source fault router, and maintenance shifts from chasing unexplained alarms to acting on a living catalog of known—and newly emerging—failure modes.
+::: {.closing-mantra .closing-compact .fragment}
+[**Operational Impact:**]{.accent-blue} Pair affordable equipment sensors with an open-source fault router, and maintenance shifts from chasing unexplained alarms to acting on a living catalog of known—and newly emerging—failure modes.
 :::
