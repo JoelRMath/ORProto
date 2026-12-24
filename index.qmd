@@ -28,6 +28,16 @@ Each entry below provides a non-technical practical overview with presentation s
 # Prototypes
 
 ## Prescriptive Analytics
+:::: {.proto-entry}
+::: {.proto-title}
+Multi-Year Capital Expenditure Optimization (MILP)
+:::
+
+- **Practical Overview:** Helps multi-site property managers move from reactive compliance to proactive 5-year capital scheduling across ring-fenced campuses—batching contractor visits, coordinating regional bulk discounts with zero campus losers, and building cost-overrun cash cushions validated across 50,000 simulated shock scenarios.  
+  [Presentation Slides](https://joelRMath.github.io/capexmilp/slides/capex_slides.html){target="_blank"}
+- **Technical Summary:** Open-source R optimization pipeline solved end-to-end with **HiGHS** across a 24-campus FY 2025 GSA FRPP portfolio (320 buildings, 1,108 systems), combining progressive MILP formulations (Models 0–2), exact RLT linearization, Bertsimas–Sim budgeted robustness, adversarial cutting planes, and one-wave-off valid inequalities certified to a `<0.01%` optimality gap.  
+  [Technical Report](https://joelRMath.github.io/capexmilp/capex_milp.html){target="_blank"} · [GitHub Repository](https://github.com/joelRMath/capexmilp){target="_blank"}
+::::
 
 :::: {.proto-entry}
 ::: {.proto-title}

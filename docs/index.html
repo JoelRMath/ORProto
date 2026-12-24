@@ -103,6 +103,23 @@ ul.task-list li input[type="checkbox"] {
  <span class="menu-text">Prescriptive Analytics</span>
     </a>
     <ul class="dropdown-menu" aria-labelledby="nav-menu-prescriptive-analytics">    
+        <li class="dropdown-header">Multi-Year Capital Expenditure Optimization</li>
+        <li>
+    <a class="dropdown-item" href="https://joelRMath.github.io/capexmilp/slides/capex_slides.html"><i class="bi bi-easel" role="img">
+</i> 
+ <span class="dropdown-text">Presentation Slides</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://joelRMath.github.io/capexmilp/capex_milp.html"><i class="bi bi-file-text" role="img">
+</i> 
+ <span class="dropdown-text">Technical Report</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://github.com/joelRMath/capexmilp"><i class="bi bi-github" role="img">
+</i> 
+ <span class="dropdown-text">GitHub Repository</span></a>
+  </li>  
+        <li><hr class="dropdown-divider"></li>
         <li class="dropdown-header">Optimizing Property Maintenance Prior to Inspection</li>
         <li>
     <a class="dropdown-item" href="https://joelRMath.github.io/NSPIRE/slides/nspiresim_slides.html"><i class="bi bi-easel" role="img">
@@ -232,6 +249,17 @@ ul.task-list li input[type="checkbox"] {
 <h1>Prototypes</h1>
 <section id="prescriptive-analytics" class="level2">
 <h2 class="anchored" data-anchor-id="prescriptive-analytics">Prescriptive Analytics</h2>
+<div class="proto-entry">
+<div class="proto-title">
+<p>Multi-Year Capital Expenditure Optimization (MILP)</p>
+</div>
+<ul>
+<li><strong>Practical Overview:</strong> Helps multi-site property managers move from reactive compliance to proactive 5-year capital scheduling across ring-fenced campuses—batching contractor visits, coordinating regional bulk discounts with zero campus losers, and building cost-overrun cash cushions validated across 50,000 simulated shock scenarios.<br>
+<a href="https://joelRMath.github.io/capexmilp/slides/capex_slides.html" target="_blank">Presentation Slides</a></li>
+<li><strong>Technical Summary:</strong> Open-source R optimization pipeline solved end-to-end with <strong>HiGHS</strong> across a 24-campus FY 2025 GSA FRPP portfolio (320 buildings, 1,108 systems), combining progressive MILP formulations (Models 0–2), exact RLT linearization, Bertsimas–Sim budgeted robustness, adversarial cutting planes, and one-wave-off valid inequalities certified to a <code>&lt;0.01%</code> optimality gap.<br>
+<a href="https://joelRMath.github.io/capexmilp/capex_milp.html" target="_blank">Technical Report</a> · <a href="https://github.com/joelRMath/capexmilp" target="_blank">GitHub Repository</a></li>
+</ul>
+</div>
 <div class="proto-entry">
 <div class="proto-title">
 <p>Optimizing Property Maintenance Prior to Inspection (NSPIRE)</p>
